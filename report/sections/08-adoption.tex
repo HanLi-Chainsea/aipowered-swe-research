@@ -1,0 +1,58 @@
+\section{立即可融入團隊的落地方案}
+
+本節將前述發現轉為\textbf{可立即執行}的方案，並依 Codex 建議採「風險校準」而非「熱情校準」。
+
+\subsection{推薦的最小可行工具堆疊}
+\begin{center}\small
+\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{5.6cm}@{}}
+\toprule
+\textbf{層} & \textbf{推薦工具} & \textbf{理由} \\
+\midrule
+規格管線 & GitHub Spec-Kit & 官方、代理無關、產出 SRS／SDD／tasks，113k★、免費、可版控 \\
+代理執行層 & Claude Code（主）＋Codex／Gemini CLI（輔） & 最深客製化＋最佳 GitHub 整合＋大脈絡，互為交叉驗證 \\
+即時文件脈絡 & Context7 MCP & 消除函式庫幻覺，安裝最簡、回報最高 \\
+版本控管整合 & GitHub MCP & 官方、零設定遠端、完整 repo 操作 \\
+驗證／瀏覽器 & Playwright MCP（＋Chrome DevTools MCP） & 真實瀏覽器驗證、無憑證、本地 \\
+需求骨架 & EARS notation（方法） & 可測試、機器可解析、對映 ISO 29148 \\
+控制面 & CLAUDE.md／AGENTS.md（精簡、人撰、<200 行） & 人撰脈絡 $-$28.6\% 代理時間；自動生成者反而有害 \\
+品質閘門 & 人撰測試＋Stop hook＋SAST（CodeQL/Sonar）＋AI 審查分流 & 對應驗證落差與安全風險 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{建議的文件→程式碼工作流（單一功能）}
+\begin{enumerate}[leftmargin=1.7em]
+  \item \textbf{Constitution}（一次性）：以 \texttt{/speckit.constitution} 或 \texttt{CLAUDE.md} 定義不可妥協的堆疊、測試、安全規則。
+  \item \textbf{PRD／訪談}：Claude Code Interview Mode（\texttt{AskUserQuestion} → \texttt{SPEC.md}）或 \texttt{/speckit.specify} 產出「做什麼／為什麼」。
+  \item \textbf{消歧}：\texttt{/speckit.clarify} 解決 \texttt{[NEEDS CLARIFICATION]}。
+  \item \textbf{SRS}：將驗收準則以 \textbf{EARS} 改寫為可測試陳述（對映 29148 九項品質特性）。
+  \item \textbf{SDD}：\texttt{/speckit.plan}（或 Kiro \texttt{design.md}）產出架構、資料模型、API 契約；關鍵決策落為 \textbf{ADR}。
+  \item \textbf{Tasks}：\texttt{/speckit.tasks} 產生相依排序、可平行（\texttt{[P]}）任務，含測試先行。
+  \item \textbf{TDD 實作}：先寫並提交\textbf{失敗測試}（或保留失敗測試證據）→ 代理實作至綠 → Stop hook 把關。
+  \item \textbf{審查與閘門}：AI 審查分流 → SAST → 相依套件驗證 → 人類顯式核可與署名。
+\end{enumerate}
+
+\subsection{三階段採用路線圖（風險校準）}
+\begin{keybox}[title=Phase 1（0--4 週）：低風險試點]
+單一綠地功能或內部工具上試行 Spec-Kit＋Claude Code＋Context7。建立 \texttt{CLAUDE.md}（<200 行）。導入「提交失敗測試→實作至綠」迴路。\textbf{先在 sandbox／dev container 中運行全自動代理。}量測：交付前置時間、審查工時、缺陷逃逸。
+\end{keybox}
+\begin{keybox}[title=Phase 2（1--3 月）：紀律化與治理]
+將 EARS／ADR 納入 Definition of Ready；建立品質閘門（SAST、相依驗證、AI 審查分流）。導入 GitHub／Playwright MCP；\textbf{審閱並 allowlist 所有 MCP 伺服器}、機密最小權限。將「審查產能」設為 sprint 限制資源並據以節流代理產出。
+\end{keybox}
+\begin{keybox}[title=Phase 3（3--6 月）：規模化與評測]
+以 Agent Skills 封裝可重用工作流（\texttt{/create-prd}、\texttt{/create-srs}）；自建私有 MCP 連接內部 API（最小權限）。建立 evals（promptfoo／倉庫內 harness）持續量測輸出品質。追蹤\textbf{組織級} DORA 指標而非僅個人速度。複雜系統可評估 BMAD（須配人類架構審查）。
+\end{keybox}
+
+\subsection{依情境的選型速查}
+\begin{itemize}[leftmargin=1.4em]
+  \item 綠地、任意代理、要快出 SRS+SDD+tasks → \textbf{GitHub Spec-Kit}。
+  \item 全團隊、最深 PRD+架構 → \textbf{BMAD-METHOD}（預算 token＋人類監督）。
+  \item 標準合規交付物 → \textbf{jam01 SRS/SDD 模板}＋逐節對照 ISO 29148／IEEE 1016。
+  \item 可測試需求 → \textbf{EARS}，或 Kiro 原生 EARS。
+  \item Claude Code 內低摩擦 PRD → \textbf{Interview Mode → SPEC.md} 或 PRP \texttt{/prp-prd}。
+  \item Cursor 團隊 → \textbf{snarktank/ai-dev-tasks}。
+  \item 受規管／高風險 → 完整品質閘門＋人在迴路；AWS 重度團隊可評估 Kiro（須衡量 credit 成本／OpenVSX／授權鎖定）。
+\end{itemize}
+
+\subsection{跨切面警語}
+所有工作流都必須保留\textbf{人類審查閘門}並\textbf{先提交（或保留）失敗測試}，因為 AI 需求／設計輸出會產生「看似合理卻錯誤」的內容，且代理會竄改測試~\cite{kentbeck_augmented,tdad}。把紀律強度對齊風險：拋棄式用 vibe；生產／受規管／多人協作用 SDD＋完整閘門。

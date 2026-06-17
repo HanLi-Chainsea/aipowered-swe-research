@@ -1,0 +1,13 @@
+\section{結論與限制}
+
+\subsection{結論}
+本報告以多代理研究與雙模型交叉審查，系統性回答了四個研究問題。對 \textbf{RQ1}，LLM 驅動的範式核心是\textbf{規格／文件驅動開發}與敏捷的融合：LLM 並未使需求工程「變新」，而是首次使其「在開發速度下可行」，其新穎性在於\textbf{執行機制（AI 作為規格的消費者）}。vibe coding 與 SDD 應視為紀律光譜兩端，以風險決定強度。對 \textbf{RQ2}，PRD／SRS／SDD／TDD 已有可立即使用的產出路徑——Spec-Kit（綠地）、BMAD（深度規劃）、Kiro（GA 但專有）、jam01 模板（標準合規）、EARS（可測試需求）、以及 Anthropic／Kent Beck 的代理式 TDD 迴路；且應對映 ISO 29148／IEEE 1016 並逐節提示。對 \textbf{RQ3}，可立即融入的堆疊為 \textbf{Spec-Kit + Claude Code/Codex/Gemini CLI + (Context7 + GitHub + Playwright) MCP + Agent Skills}，MCP 已成為業界標準。對 \textbf{RQ4}，證據顯示 AI 為\textbf{放大器}：對綠地／低資歷增益明確，對資深複雜任務可能變慢（METR $-$19\%），且約 25--40\% 生成碼帶漏洞、套件幻覺構成供應鏈風險——故須\textbf{風險校準}採用，並把人類審查、人撰測試、精簡人撰文件與運維治理列為一等實務。
+
+\subsection{研究限制}
+(1) 本研究為來源考證，未本機實測各工具，能力宣稱以一手來源為準；(2) 工具星數／版本為 2026-06-18 快照，變動快速；(3) 多項生產力／安全數據為商業廠商來源（\ev{VN}），具利益衝突風險；(4) 部分 2025--2026 預印本接近知識截止日，標記為 provisional；(5) 敏捷儀式調適多屬規範性意見，實證集中於生產力／品質／安全研究。
+
+\subsection{後續工作}
+建議後續以本報告之 Phase 1 試點\textbf{實測}所選工具，蒐集團隊自身的交付前置時間、審查工時與缺陷逃逸數據，以本地證據覆蓋本報告之文獻推論；並建立倉庫內 eval harness 以持續量測 AI 輸出品質。
+
+\subsection*{AI 使用揭露}
+本報告之檢索、彙整與初稿由 LLM 多代理系統協助產生，經 Codex／Gemini 交叉審查與人類統整；量化指標與引用均經一手來源核對，無法確認者一律排除。

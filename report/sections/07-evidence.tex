@@ -1,0 +1,30 @@
+\section{實證證據與風險（RQ4）}
+
+\subsection{生產力：分裂但方法論上可理解的證據}
+AI 輔助生產力的實證\textbf{分裂}，且分裂方式與方法論高度相關：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{樂觀端（受控、綠地、低資歷）}：Peng 等人的實驗室 RCT 顯示 Copilot 組完成 JS HTTP server 快 55.8\%，低資歷者獲益更大~\cite{peng2023}\,\ev{PR}；Cui 等人三場企業 RCT（4{,}867 名開發者）顯示完成任務數約 +26\%（軟體工程 10.3\%），初階獲益最大~\cite{cui2025}\,\ev{PR}。
+  \item \textbf{警示端（資深、複雜、高脈絡）}：METR 預註冊 RCT（16 名資深 OSS 開發者、246 個真實任務）顯示\textbf{使用 AI 反而慢 19\%}，儘管他們預測會快 24\%——一個 39 個百分點的「感受 vs 實測」落差~\cite{metr2025}\,\ev{PR}。
+\end{itemize}
+\textbf{最可辯護的解讀}：AI 輔助對\textbf{綠地、規格明確、低資歷}任務助益最大，對\textbf{複雜、高脈絡、專家}工作助益最小甚或為負。這也直接支撐了 SDD 的價值——把任務推向「規格明確」一端正是提升 AI 效益的途徑。
+
+\subsection{DORA 的「放大器」結論與一項數據更正}
+DORA 2024 為觀察性調查：每 +25\% 的 AI \textbf{採用率}，關聯到 +2.1\% 個人生產力，但 $-$1.5\% 交付吞吐與 $-$7.2\% 交付穩定，且穩定下降由\textbf{較大的批次量（batch size）}中介，而非「AI 寫出爛碼」~\cite{dora2024}\,\ev{PR}。DORA 2025 提出「AI 為放大器」：強團隊更強、弱團隊問題更被放大；個人增益與組織交付指標停滯並存~\cite{dora2025}\,\ev{PR}。
+
+\begin{warnbox}[title=Codex 交叉審查更正（重要）]
+原始研究稿引用「DORA 2025：個人 +98\% PR 合併、每 PR 事故 +242.7\%、PR 審查時間 +91--441\%」。經 Codex 查核，這些細部數字更可能源自 \textbf{Faros 等工程分析廠商之遙測}，而非 DORA 2025 官方報告本身，故本報告將其降級標註為\textbf{廠商遙測（vendor-observational）}\,\ev{VN}，與官方 DORA 調查發現分開陳述。其定性方向（個人增益、組織交付承壓）與官方一致，但精確數值不應歸於 DORA。
+\end{warnbox}
+
+\subsection{能力基準：從 1.96\% 到約 75\%，但需重重限定}
+代理式編碼能力由 SWE-bench 的 1.96\%（2023）攀升至 SWE-bench Verified 約 70--75\%（2025）~\cite{swebench,martinez2025}。但此頭條須限定：(1) OpenAI 稽核發現最難之未解實例約 59\% 含瑕疵／規格不足之測試，且已將該基準\textbf{退役於前沿評測}（飽和／污染）；(2) \textbf{「agentless」簡單管線可匹敵複雜代理}（Agentless 以 GPT-4o 達 38.8\%）~\cite{agentless}；(3) scaffold 選擇可使同一基座模型分數擺動逾 15 分——\textbf{分數反映系統，而非單純模型}~\cite{swe_agent}。
+
+\subsection{品質與安全：一致而令人警惕的訊號}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{安全}：Pearce 等（2022）發現約 40\% Copilot 生成程式碼含漏洞~\cite{pearce2022}\,\ev{PR}；Fu 等（真實 GitHub 專案）發現 29.5\% Python／24.2\% JS 片段帶漏洞~\cite{fu2023}\,\ev{PR}；Perry 等（CCS 2023）證明\textbf{有 AI 助手者寫出較不安全的程式碼，卻更自信其安全}~\cite{perry2023}\,\ev{PR}。Veracode 2025 報告 45\% AI 碼引入 OWASP Top 10~\cite{veracode}\,\ev{VN}。
+  \item \textbf{供應鏈幻覺（slopsquatting）}：Spracklen 等（USENIX Security 2025）分析 16 模型／576{,}000 樣本，推薦套件中 19.7\% 不存在（逾 20.5 萬個唯一假名），且 43\% 在不同提示間重現，使攻擊者預先註冊變得理性~\cite{slopsquatting}\,\ev{PR}。
+  \item \textbf{程式碼幻覺與測試}：看似合理卻無法執行的程式碼是 pass@k 漏檢的失敗模式~\cite{codehalu}；LLM 測試生成可提升覆蓋率（TestPilot 70.2\%、CoverUp 80\%），但覆蓋率是 bug 偵測的弱代理，且編譯失敗率可能偏高~\cite{schafer2023,coverup,mutap}。
+  \item \textbf{維護性}：GitClear（211M 行，2020--2024）觀察 churn 由 3.3\% 倍增至 7.1\%、複製貼上 +48\%、重構碼 $-$60\%~\cite{gitclear}\,\ev{VN}。
+\end{itemize}
+
+\subsection{學術文獻的整體狀態}
+LLM4SE 領域已由敘事式綜述成熟為系統性回顧與受控實驗。Hou 等（TOSEM 2024）系統性回顧 395 篇，指出程式碼生成主導、\textbf{需求工程與設計相對不足}~\cite{hou2024}\,\ev{PR}。LLM4RE 雖年輕但加速：兩年內產出已可比擬 40 年 NLP4RE 的五分之一~\cite{zadenoori2025}；LLM 對需求\textbf{引出、分類（few-shot 匹敵監督式）、SRS 起草（入門工程師品質）、不一致偵測}可信地有用，但\textbf{再現性、幻覺、可解釋性與近乎缺席的產業部署}是反覆出現的限制~\cite{cheng2024,binkhonain2025,fantechi2023}。整體而言，\textbf{證據最強者為安全使用者研究與多場域生產力 RCT，最弱（但改善中）者為需求工程}。

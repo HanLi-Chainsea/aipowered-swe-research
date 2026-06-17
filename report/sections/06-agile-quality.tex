@@ -1,0 +1,76 @@
+\section{敏捷調適與品質保證}
+
+\subsection{敏捷儀式如何改變}
+敏捷框架的核心存續，改變的是執行方式；Scrum.org 警告「指南針壞了，跑更快只會更快迷路」——AI 放大既有的優點與失能~\cite{scrum_ai}\,\ev{OP}。下表彙整儀式調適（多數為規範性意見，唯「瓶頸轉移至審查」具強實證支持）：
+
+\begin{footnotesize}
+\begin{longtable}{@{}p{3.0cm}p{4.4cm}p{6.0cm}@{}}
+\caption{敏捷儀式的 LLM 時代調適}\label{tab:agile}\\
+\toprule
+\textbf{儀式／產物} & \textbf{傳統目的} & \textbf{LLM 時代調適} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{儀式／產物} & \textbf{傳統目的} & \textbf{LLM 時代調適} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Sprint 規劃 & 以 story point 估算人力 & 「意圖設計」：人定目標／約束，規劃 token 預算與審查產能而非點數 \\
+使用者故事／PBI & 對話式、人類詮釋 & 「prompt-ready」：明確 schema、負向約束、零歧義；DoR 納入機器可讀約束 \\
+Backlog 精煉 & 人工梳理估算 & AI 預掃票證、標記模糊準則、建議邊界案例，PO 驗證 \\
+每日站立 & 同步人類障礙 & 非同步審視代理日誌／信心分數／例外，人類於偏離時介入 \\
+Sprint 審查 & 展示可運作軟體 & 展示 AI 如何建構＋來源溯源；人類為 AI 功能負責 \\
+回顧 & 改善流程 & 加入「代理工作流除錯」：調校提示庫、分析跨 sprint 的 AI 模式 \\
+\textbf{程式碼審查} & 品質閘門（常選擇性） & \textbf{成為限制瓶頸}；節流代理產出以匹配審查產能；AI 預審＋人類核可 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+\noindent \textbf{最強實證對「AI 隊友」的支持}來自一項預註冊田野實驗（776 名 P\&G 專業人員）：個人 +16.4\%、團隊 +12.7\% 速度，品質 +0.37--0.39 SD，且打破功能壁壘~\cite{cybernetic}\,\ev{PR}。Atlassian、Linear 已將 AI 代理列為可指派 Jira／issue 的一等工作成員~\cite{agile_quality_notes}。
+
+\subsection{驗證落差（Verification Gap）}
+Sonar 對 1{,}100+ 開發者調查（佐以每日 750B 行程式碼遙測）：96\% 對 AI 程式碼正確性缺乏完全信心，卻\textbf{僅 48\% 在提交前一致地驗證}；38\% 認為審查 AI 程式碼比審查同事的更費力~\cite{sonar2026}\,\ev{VN}。AWS CTO Werner Vogels 稱此累積風險為「驗證債（verification debt）」。對策核心：\textbf{將審查（而非生成）視為 sprint 的限制資源}。
+
+\subsection{AI 程式碼審查工具}
+\begin{center}\small
+\begin{tabular}{@{}p{2.8cm}p{3.2cm}p{7.6cm}@{}}
+\toprule
+\textbf{工具} & \textbf{採用規模} & \textbf{特性} \\
+\midrule
+CodeRabbit & 2M+ repos、13M PRs & Groupon 審查至上線 86h→39min \\
+Greptile & 2,000+ 客戶 & 召回率最高（36.1\%，Tenki 基準） \\
+GitHub Copilot review & 60M 次審查、>1/5 GitHub 審查 & 12,000+ 組織 \\
+Cursor Bugbot & 2M+ PRs/月 & 精確率最高（51.3\%，Tenki 基準） \\
+Claude Code review & 研究預覽 & 4 個平行代理、信心門檻 $\geq$80 \\
+\bottomrule
+\end{tabular}
+\end{center}
+獨立性基準（Tenki.cloud 2026）顯示\textbf{無單一工具同時具高精確與高召回}（且該基準由其自家工具奪冠，具利益衝突）~\cite{agile_quality_notes}\,\ev{VN}。AI 參與的 PR 由 2024-02 的 1.1\% 升至 2025-11 的 14.9\%（約 1/7）~\cite{pullflow}。\textbf{審查校準（Codex）}：AI 審查工具宜定位為\textbf{第二遍分流（second-pass triage）}，人類擁有權與針對性測試仍是最終閘門。
+
+\subsection{運維治理與安全：最被低估的一等實務}
+這是雙模型交叉審查共同指出的\textbf{最大缺口}。在 LLM 程式碼安全證據普遍堪憂之下（約 25--40\% AI 生成碼帶漏洞，見第 7 節），團隊\textbf{安全地}推行代理需將下列治理列為一等公民~\cite{perry2023,veracode,slopsquatting}：
+\begin{keybox}[title=代理治理檢查清單]
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{權限邊界}：明確的工具存取與 auto-mode 權限；對 repo 全域檔案編輯設閘門。
+  \item \textbf{Sandboxing}：在臨時 dev container／Docker 中執行全自動代理（Ronacher 實務）~\cite{ronacher}。
+  \item \textbf{機密控管}：MCP 憑證最小權限、機密掃描、網路出口（egress）控制、稽核日誌。
+  \item \textbf{MCP 審查}：採用前審閱伺服器程式碼、建立 allowlist、敏感 repo 預設停用。
+  \item \textbf{供應鏈}：驗證每個相依套件確實存在且為預期套件（slopsquatting 幻覺率 19.7\%、43\% 重現）~\cite{slopsquatting}；鎖定版本、比對登錄。
+  \item \textbf{審查產能節流}：將代理產出節流至人類審查產能；硬規則以 PreToolUse hook 強制（CLAUDE.md 為「影響」非「強制」）~\cite{claude_memory}。
+  \item \textbf{可解釋規則}：不提交你無法解釋的程式碼（Willison）~\cite{willison_llm}。
+\end{itemize}
+\end{keybox}
+
+\subsection{AI 程式碼品質閘門清單}
+綜合各源，建議的品質閘門順序為~\cite{tdflow,tdad,veracode,gitclear}：
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{人類撰寫測試優先}（最高槓桿；TDFlow 94.3\% vs 68.0\%）；
+  \item 變更前\textbf{標記受影響測試}（避免 TDD 提示悖論）；
+  \item \textbf{強制人類審查＋顯式接受與署名}（Microsoft 設計），縮小驗證落差；
+  \item \textbf{確定性安全閘門}（SAST／CodeQL／SonarQube）——45\% AI 碼觸及 OWASP Top 10；
+  \item \textbf{相依套件驗證}（防 slopsquatting）；
+  \item \textbf{維護性指標監控}（churn、重複、重構率；GitClear 顯示 churn 倍增、重構 $-$60\%）；
+  \item \textbf{偏好人在迴路}而非全自動於高風險生成；
+  \item \textbf{追蹤組織級交付指標}，而非僅個人速度。
+\end{enumerate}

@@ -1,0 +1,78 @@
+\section{典範轉移：從文件驅動到規格驅動開發（RQ1）}
+
+\subsection{歷史脈絡：瀑布 → 敏捷 → 規格驅動}
+軟體文件實務經歷三個階段。\textbf{瀑布期}（1970s--90s）採用階段閘門式的重量級文件，但文件易過時、不可執行、回饋過慢；\textbf{敏捷期}（2001--）擺向「可運作軟體重於文件」，卻也流失了設計理據（onboarding rationale），使後來的 AI 代理「繼承了一個沒有脈絡的程式碼庫」~\cite{sdd_paradigm_tw,bockeler_genai}。\textbf{LLM 時代}則使文件以「機器可消費、可執行、與程式碼共同演化」的形態回歸：規格成為\textbf{主要、可執行的產物}，而非死掉的說明~\cite{kiro_specs,speckit_blog}。
+
+關鍵差異在於消費者：傳統規格由\textbf{有判斷力的人}閱讀，AI 時代的規格由\textbf{無判斷力的 LLM}解析，因此必須更精確、更可機器解析、並與程式碼一同納入版本控管~\cite{grove_newcode,delimarsky}。
+
+\subsection{何謂規格／文件驅動開發}
+規格驅動開發（SDD）以「規格而非程式碼」為單一真實來源（source of truth）：人撰寫並維護高精度規格，AI 依規格生成可再生的程式碼。其代表性管線為 \textbf{Specify → Plan → Tasks → Implement}，每一步皆產出版本控管的 Markdown 產物~\cite{speckit,kiro_specs}。Den Delimarsky（GitHub）一語道破：「規格是你思考的版本控制」~\cite{delimarsky}\,\ev{OP}。
+
+\subsection{SDD 與傳統 PRD／SRS／SDD／TDD 文件的對映}
+四種傳統產物各有歸屬（注意 \textbf{TDD 一詞具歧義}：通常指 Test-Driven Development，企業內亦偶指 Technical Design Document，後者$\approx$SDD）：
+
+\begin{center}\small
+\begin{tabular}{@{}p{2.0cm}p{4.6cm}p{8.2cm}@{}}
+\toprule
+\textbf{縮寫} & \textbf{標準／領域} & \textbf{回答的問題} \\
+\midrule
+PRD & 產品管理（無正式標準） & 產品的「做什麼、為什麼」 \\
+SRS & IEEE 830 / ISO/IEC/IEEE 29148 & 形式化「系統應（shall）……」之功能與非功能需求 \\
+SDD & IEEE 1016 & 技術上「怎麼做」：架構、元件、介面、資料 \\
+TDD & Kent Beck（Red-Green-Refactor）／或「技術設計文件」 & 測試先行的開發紀律／（或$\approx$SDD） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent LLM 時代的對映關係如下表，顯示傳統需求工程產物在 SDD 工具中各有對應，並新增了「治理／脈絡」類產物（如 \texttt{constitution.md}、steering、AGENTS.md）~\cite{speckit,kiro_specs,bmad}：
+
+\begin{center}\small
+\begin{tabular}{@{}p{4.2cm}p{5.4cm}p{5.0cm}@{}}
+\toprule
+\textbf{傳統產物} & \textbf{AI-SDD 對應物} & \textbf{代表工具} \\
+\midrule
+PRD & \texttt{spec.md} 前言／BMAD PRD & Spec-Kit、BMAD \\
+SRS（IEEE 830/29148） & \texttt{requirements.md}（EARS）／\texttt{spec.md} 主體 & Kiro、Spec-Kit \\
+SDD（IEEE 1016） & \texttt{design.md}／\texttt{plan.md}／BMAD Architecture & Kiro、Spec-Kit、BMAD \\
+Sprint backlog／WBS & \texttt{tasks.md}（含 \texttt{[P]} 平行標記） & Kiro、Spec-Kit \\
+TDD 測試 & EARS 驗收準則 → AI 生成測試套件 & 通用 \\
+\textit{（無對應）} & \texttt{constitution.md}／steering／AGENTS.md & Spec-Kit、Kiro \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{標準錨定：讓生成文件對映真實標準}
+為避免「看似合規」的幻覺文件，生成式產物應對映既有標準~\cite{krishna2024,lubos2024}：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{ISO/IEC/IEEE 29148:2018}（現行）：完整需求工程生命週期，定義 StRS／SyRS／SRS；需求句法 \texttt{[條件][主體][shall][動作][物件][約束]}，並列出 9 項品質特性（necessary, appropriate, unambiguous, complete, singular, feasible, verifiable, correct, conforming）。
+  \item \textbf{IEEE 830-1998}（已被 29148 取代，但在受規管／合約情境仍被引用）：傳統 SRS 結構。
+  \item \textbf{IEEE 1016-2009}（現行）：以「設計視點（design viewpoints）」組織 SDD，含設計理據與需求追溯。
+\end{itemize}
+需求工程文獻的提示工程（prompting）最佳實務一致指出：\textbf{逐節（section-by-section）優於整份生成；few-shot＋脈絡＋迭代優於 zero-shot}；應在提示中嵌入 \texttt{shall} 句法與 9 項品質特性，並保留人類審查~\cite{krishna2024,binkhonain2025,alhoshan2025}。實證顯示 GPT-4 等級模型可產出「入門工程師品質」的 SRS~\cite{krishna2024}\,\ev{PR}。
+
+\subsection{EARS：可測試需求的骨架}
+EARS（Easy Approach to Requirements Syntax，源於 Rolls-Royce／Mavin 等，IEEE RE'09）以五種模板將自然語言需求結構化為「條件→回應」三元組，兼具人類可讀與機器可解析，正是 Kiro 採用它的原因~\cite{ears,kiro_deep}：
+\begin{center}\small
+\begin{tabular}{@{}p{2.8cm}p{11.5cm}@{}}
+\toprule
+\textbf{型態} & \textbf{模板} \\
+\midrule
+Ubiquitous & \texttt{The <system> SHALL <response>} \\
+Event-driven & \texttt{WHEN <trigger>, the <system> SHALL <response>} \\
+State-driven & \texttt{WHILE <state>, the <system> SHALL <response>} \\
+Unwanted & \texttt{IF <trigger>, THEN the <system> SHALL <response>} \\
+Optional & \texttt{WHERE <feature>, the <system> SHALL <response>} \\
+\bottomrule
+\end{tabular}
+\end{center}
+其譜系為 TDD → BDD／Gherkin（Given-When-Then）→ AI-SDD 中的 EARS；EARS 並非 IEEE 830 的替代，而是 SRS 內「shall 陳述」的受限句法，常\textbf{有助於}推導 AAA／Gherkin 風格測試（但非保證一對一映射）~\cite{ears}。採用者包含 NASA、Airbus、Bosch、Intel、Rolls-Royce。
+
+\subsection{核心辯論：這是否為瀑布／BDUF 換皮？}
+這是本範式最關鍵的爭論。\textbf{「是換皮」一方}指出：相同的階段順序（spec→design→implement）、相同的風險（規格漂移、過度規格、雙產物同步成本），以及「精確到足以生成正確程式碼的規格，其複雜度將逼近程式碼本身」的\textbf{精確性悖論}——正是 1980 年代形式化方法的失敗模式~\cite{sdd_waterfall,bockeler_genai}\,\ev{OP}。實測亦顯示 SDD 開銷可觀：某實務者以 Spec-Kit 花費 33.5 分鐘代理時間＋3.5 小時審查 2{,}577 行 markdown，相對於同功能 8 分鐘的 vibe coding（約 4:1 的文件對程式碼比）~\cite{sdd_paradigm_tw}。
+
+\textbf{「真正不同」一方}指出：(1) 回饋週期是\textbf{分鐘而非數月}；(2) 規格活在 git、與程式碼共同演化；(3) \textbf{真實來源反轉}——規格具權威性、程式碼可再生；(4) 其譜系來自敏捷（TDD→BDD）而非瀑布~\cite{kiro_specs,speckit_blog}。
+
+\textbf{本報告綜合判斷}：LLM 並未使需求工程「變新」，而是\textbf{首次使其在開發速度下變得可行}；真正的新穎性在於\textbf{執行機制（AI 作為規格的消費者）}，而非規格實務本身。Thoughtworks Technology Radar 將 SDD 列於「Assess」（評估）而非「Adopt」，並提醒「手工為 AI 打造詳盡規則，可能正在重蹈一個慘痛教訓」~\cite{tw_sdd}\,\ev{OP}。
+
+\subsection{光譜而非對立：Vibe Coding $\leftrightarrow$ 規格驅動}
+實務上，vibe coding 與 SDD 並非二元對立，而是\textbf{紀律光譜}的兩端。建議採\textbf{混合策略（Hybrid-SDD）}：以 Spec-Kit／規格鎖定架構與契約，於其邊界內允許 UI／UX 探索性的 vibe coding。《敏捷宣言》簽署人 Kent Beck 提出的「擴增式編碼（augmented coding）」即為中道——維持相同工程標準（clean code、系統提示中強制 Red-Green-Refactor、小步提交），其與 vibe coding 的分野在於「你是否在意程式碼本身」~\cite{kentbeck_augmented}\,\ev{OP}。依風險決定紀律強度：拋棄式原型用 vibe；生產、受規管、跨人協作則用 SDD＋完整品質閘門（詳見第 6、8 節）~\cite{isaca_vibe}。

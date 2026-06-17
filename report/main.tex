@@ -1,0 +1,113 @@
+% !TEX program = lualatex
+% Compile: latexmk -lualatex -interaction=nonstopmode main.tex
+\documentclass[11pt]{ltjsarticle}
+
+%==================== Fonts (Traditional Chinese via luatexja) ====================
+\usepackage{fontspec}
+\usepackage{luatexja-fontspec}
+\newcommand{\FONTDIR}{/home/han/.local/share/fonts/}
+\setmainjfont{MoeStandardKai.ttf}[Path=\FONTDIR,AutoFakeBold=2.2,AutoFakeSlant=0.2]
+\setsansjfont{MoeStandardKai.ttf}[Path=\FONTDIR,AutoFakeBold=3.0]
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.92]
+
+%==================== Layout ====================
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+
+%==================== Tables / graphics ====================
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{ltxtable}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1A1A2E}
+\definecolor{accent}{HTML}{0F4C81}
+\definecolor{accent2}{HTML}{B8860B}
+\definecolor{rowg}{HTML}{F2F4F8}
+\definecolor{warn}{HTML}{8B2635}
+\usepackage{colortbl}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ev}[1]{\textcolor{accent}{\textsf{\footnotesize[#1]}}}
+
+%==================== Headings ====================
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+
+%==================== Header/footer ====================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent}LLM 驅動軟體工程開發範式}
+\fancyhead[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%==================== Callout box ====================
+\usepackage[most]{tcolorbox}
+\newtcolorbox{keybox}[1][]{colback=rowg,colframe=accent,boxrule=0.8pt,
+  arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,#1}
+\newtcolorbox{warnbox}[1][]{colback=warn!6,colframe=warn,boxrule=0.8pt,
+  arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,#1}
+
+%==================== Links ====================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent2,citecolor=accent,
+  pdftitle={LLM 驅動軟體工程開發範式研究報告},pdfauthor={程曦資訊 AI 實習生 李傳漢}}
+\usepackage{cleveref}
+
+\title{\sffamily\bfseries\color{ink}\Huge LLM 驅動下的新時代\\[2mm]
+\Large 軟體工程開發範式研究\\[4mm]
+\large 以敏捷與文件／規格驅動開發為核心，從典範、文件產出（PRD／SRS／SDD／TDD）\\
+到可立即落地的 Skill、MCP 與 CLI 工具之全方位技術研究報告}
+\author{\sffamily 程曦資訊\quad AI 實習生\quad 李傳漢}
+\date{\sffamily 2026 年 6 月 18 日}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+本報告以「結果與應用導向」為原則，系統性研究大型語言模型（Large Language Models, LLM）驅動下新時代軟體工程的最佳開發範式，聚焦於\textbf{敏捷開發（Agile）}與\textbf{文件／規格驅動開發（Document-/Spec-Driven Development, SDD）}的融合，並深入調查\textbf{需求與設計文件（PRD、SRS、SDD、TDD）}的實用化 LLM 產出方法。研究採用「6 個並行研究代理 + 雙模型（Codex、Gemini）交叉審查」的多代理方法論，來源橫跨同儕審查論文（arXiv／ACM／IEEE）、權威企業一手文件（Anthropic、Google／DORA、Microsoft／GitHub、AWS、Thoughtworks）與高熱度開源社群證據（GitHub 星數、趨勢）。核心發現是：LLM 並未使需求工程「變新」，而是首次使其「在開發速度下變得可行」；其真正的新穎性在於\textbf{執行機制（AI 作為規格的消費者）}而非規格實務本身。在工具層面，本報告辨識出一組可\textbf{立即融入團隊}的落地組合——以 GitHub Spec-Kit 為規格管線、Claude Code／Codex／Gemini CLI 為代理執行層、Context7 + GitHub MCP + Playwright 為 MCP 起手包、EARS 語法為可測試需求骨架，並以人類撰寫的測試與 CLAUDE.md／AGENTS.md 作為治理控制面。本報告同時嚴格區分證據等級，並對生產力悖論（METR 顯示資深開發者反而變慢 19\%）、安全風險（約 25--40\% 的 AI 生成程式碼帶有漏洞）與供應鏈攻擊（套件幻覺／slopsquatting）提出風險校準後的採用建議。
+\par\vspace{4pt}
+\noindent\textbf{關鍵詞}：LLM-driven Software Engineering、Spec-Driven Development、Agentic Coding、Requirements Engineering、PRD／SRS／SDD、Test-Driven Development、Model Context Protocol、CLAUDE.md／AGENTS.md、Evidence-based Adoption。
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+%==================== Sections ====================
+\input{sections/01-intro.tex}
+\input{sections/02-method.tex}
+\input{sections/03-paradigm.tex}
+\input{sections/04-docgen.tex}
+\input{sections/05-toolchain.tex}
+\input{sections/06-agile-quality.tex}
+\input{sections/07-evidence.tex}
+\input{sections/08-adoption.tex}
+\input{sections/09-conclusion.tex}
+\input{sections/refs.tex}
+
+\clearpage
+\section*{附錄：證據等級約定（Evidence Grade）}
+\addcontentsline{toc}{section}{附錄：證據等級約定}
+全文以下列標記區分證據強度，避免將不同可信度的來源等量齊觀：
+\begin{itemize}[leftmargin=1.6em]
+  \item \ev{PR}＝同儕審查／受控實驗（peer-reviewed／RCT，最高）；
+  \item \ev{OD}＝官方一手文件（official docs／primary）；
+  \item \ev{PP}＝預印本（arXiv preprint）；
+  \item \ev{VN}＝廠商或商業來源（vendor，具利益衝突風險）；
+  \item \ev{OP}＝專家意見／實務報告（opinion／field report）。
+\end{itemize}
+
+\end{document}

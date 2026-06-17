@@ -1,0 +1,29 @@
+\section{研究方法}
+
+\subsection{多代理研究方法論}
+為兼顧廣度與深度，本研究採用\textbf{多代理（multi-agent）並行研究}架構，將主題拆解為六個互不重疊的切片，各由一個具備網路檢索能力的研究代理獨立執行，再由主導者彙整：
+\begin{enumerate}[leftmargin=2em]
+  \item 規格／文件驅動範式（Spec-Kit、Kiro、BMAD、Tessl、「specs are the new code」運動）；
+  \item 權威企業工程實務（Anthropic、Google／DORA、Microsoft／GitHub、Thoughtworks、AWS 及具影響力的實務家）；
+  \item PRD／SRS／SDD／TDD 的 LLM 產出工具與方法（含 ISO／IEEE 標準對映）；
+  \item CLI 代理與 MCP 生態（含 GitHub 星數實測）；
+  \item 敏捷在 LLM 時代的調適與 AI 程式碼品質／驗證；
+  \item 學術文獻（arXiv／ACM／IEEE 同儕審查與預印本）。
+\end{enumerate}
+此設計呼應 LLM4SE 文獻中「協作式、人在迴路（human-in-the-loop）多代理最具實用前景」的發現~\cite{liu_agents_survey}。
+
+\subsection{來源策略與證據分級}
+來源優先序為：同儕審查論文 → 權威企業一手文件 → 高熱度開源社群證據（GitHub 趨勢、星數）→ 廣域網路檢索。為避免「認識論混用」（將官方文件、廠商宣稱、預印本與同儕審查證據等量齊觀），本報告採用文末附錄所列之\textbf{五級證據標記}（\ev{PR}／\ev{OD}／\ev{PP}／\ev{VN}／\ev{OP}）。GitHub 星數等量化指標均經 GitHub REST API 於 2026-06-18 實測，並註明觀測日期，因其變動快速。
+
+\subsection{雙模型交叉審查（Codex × Gemini）}
+完成六切片後，本研究依「雙模型交叉驗證可發現單一模型盲點」之原則~\cite{ccg_specreview}，將彙整稿交由\textbf{兩個獨立模型}並行審查：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Codex}（對抗式事實查核）：檢出版本／星數／授權之內部矛盾與可疑陳述、低估的風險；
+  \item \textbf{Gemini}（覆蓋率與缺口）：辨識缺漏之可採用工具、評測／可觀測性工具與框架失衡。
+\end{itemize}
+兩模型的關鍵發現已回饋並強化本報告，主要包括：(1) 修正 Spec-Kit 版本（統一為 v0.11.1）、整合矛盾（agent 整合數以「數十種」表述、vibe coding 日期改為「2025 年初」、BMAD 授權標註為「MIT 類授權含商標條款、GitHub 標記 NOASSERTION」）；(2) 將「DORA 2025：每 PR 事故 +242.7\%」一類數據改標為\textbf{廠商遙測（vendor-observational）}而非官方 DORA 報告；(3) 補強\textbf{運維治理}（權限邊界、sandboxing、機密範圍化、MCP 審查、審查產能節流）與\textbf{評測／可觀測性}（promptfoo、DeepEval 等）兩大缺口；(4) 補充文件標準（ADR、C4、arc42、OpenAPI、Gherkin、追溯矩陣）與更廣的代理工具（Amazon Q Developer CLI、Sourcegraph Amp、JetBrains Junie、ACP／A2A 協定）。
+
+\subsection{方法限制與 AI 使用揭露}
+\textbf{限制}：(1) 本研究為文獻與來源考證，未在本機實際安裝測試各工具，故能力宣稱以一手來源為準；(2) 部分 2025--2026 之預印本接近或略過知識截止日，已標記為「provisional」；(3) 多項生產力／安全數據來自商業廠商，具利益衝突風險，已以 \ev{VN} 標記；(4) 工具生態變動極快，星數與版本為 2026-06-18 之快照。
+
+\textbf{AI 使用揭露}：本報告之研究檢索、來源彙整與初稿，係由 LLM 多代理系統協助完成，並經 Codex／Gemini 交叉審查與人類主導者統整。所有量化指標與引用均經一手來源核對；無法獨立確認存在之引用一律排除（灰色地帶＝排除）。

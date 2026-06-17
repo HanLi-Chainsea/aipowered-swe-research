@@ -1,0 +1,79 @@
+\section{文件產出工具與方法：PRD／SRS／SDD／TDD（RQ2）}
+
+本節彙整以 LLM 產出軟體工程文件的\textbf{可立即使用}方法。星數為 2026-06-18 之 GitHub API 快照。
+
+\subsection{主工具矩陣（工具 → 文件 → 用法）}
+\begin{footnotesize}
+\begin{longtable}{@{}p{2.9cm}p{2.9cm}p{6.2cm}p{1.4cm}p{1.6cm}@{}}
+\caption{LLM 文件產出工具矩陣}\label{tab:docmatrix}\\
+\toprule
+\textbf{工具／方法} & \textbf{產出文件} & \textbf{如何使用（指令）} & \textbf{星數} & \textbf{成熟度} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\tablename~\thetable{}（續）}\\
+\toprule
+\textbf{工具／方法} & \textbf{產出文件} & \textbf{如何使用} & \textbf{星數} & \textbf{成熟度} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{GitHub Spec-Kit} & SRS(\texttt{spec.md})、SDD(\texttt{plan.md}, \texttt{data-model.md}, \texttt{contracts/})、\texttt{tasks.md} & \texttt{uv tool install specify-cli}→\texttt{specify init}→\texttt{/speckit.constitution}→\texttt{specify}→\texttt{clarify}→\texttt{plan}→\texttt{tasks}→\texttt{implement} & 113k & 實驗性 v0.11.1，無 SLA \\
+\addlinespace
+\textbf{BMAD-METHOD} & PRD、SDD(\texttt{architecture.md})、Brief、UX、分片故事 & \texttt{npx bmad-method install}；載入 persona \texttt{/bmad-...-pm}（PRD）、\texttt{architect}（架構）、\texttt{sm}（故事） & 49.3k & 活躍但高頻破壞性更新 \\
+\addlinespace
+\textbf{AWS Kiro IDE} & \texttt{requirements.md}(EARS)、\texttt{design.md}、\texttt{tasks.md} & Kiro spec 工作流；「Quick Plan」一次產三檔；含 Hooks／Steering & 專有 & GA（2025-11） \\
+\addlinespace
+\textbf{Claude Code Interview} & \texttt{SPEC.md} & 提示：以 \texttt{AskUserQuestion} 訪談我，再寫完整規格到 \texttt{SPEC.md}→\texttt{/clear}→新工作階段執行 & 內建 & 官方文件化工作流 \\
+\addlinespace
+\textbf{Claude Code Agent Skills} & 任意自訂文件 & 建 \texttt{\textasciitilde/.claude/skills/create-prd/SKILL.md}（YAML name+description）→ \texttt{/create-prd} & 內建 & 官方支援 \\
+\addlinespace
+\textbf{Wirasm/PRPs-agentic-eng} & PRP＝PRD＋脈絡＋runbook & \texttt{/prp-prd}、\texttt{/prp-plan}、\texttt{/prp-implement} & 2.2k & 成熟 \\
+\addlinespace
+\textbf{snarktank/ai-dev-tasks}（Cursor） & PRD＋任務清單 & Cursor Agent：\texttt{@create-prd.md}→\texttt{@generate-tasks.md}→\texttt{@process-task-list.md} & 7.8k & 高採用 \\
+\addlinespace
+\textbf{jam01/SRS-Template} & SRS（IEEE 830＋29148） & 複製模板；\texttt{@srs.md} 逐節提示 & 387 & 穩定 \\
+\addlinespace
+\textbf{jam01/SDD-Template} & SDD（IEEE 1016＋42010） & 複製；餵入已完成 SRS，逐視點填寫 & 116 & 穩定 \\
+\addlinespace
+\textbf{MetaGPT} & 一行需求→PRD＋設計＋API＋程式 & \texttt{pip install metagpt}→\texttt{metagpt "..."} & 68.9k & 穩定（ICLR'24），鷹架級 \\
+\addlinespace
+\textbf{EARS notation} & 可測試需求（SRS／PRD） & 五模板撰寫驗收準則；方法論，無需安裝 & — & 自 2009 穩定 \\
+\addlinespace
+\textbf{Kent Beck TDD 系統提示} & TDD 強制 & 貼入系統提示／\texttt{CLAUDE.md}（Red-Green-Refactor、永不刪測試） & — & 權威 \\
+\addlinespace
+\textbf{Claude Code 官方 TDD} & TDD 工作流 & 提示「先寫\textbf{失敗}測試→確認失敗→提交→實作至通過→不改測試→迭代至綠」 & 內建 & 官方 \\
+\end{longtable}
+\end{footnotesize}
+
+\subsection{重點方法詳解}
+
+\subsubsection{GitHub Spec-Kit（綠地、代理無關之首選）}
+最適合「從零開始、需要 SRS＋SDD＋tasks 作為可版控 Markdown」且跨數十種代理（Claude Code、Cursor、Copilot、Gemini CLI、Windsurf 等）之情境~\cite{speckit,speckit_blog}：
+\begin{itemize}[leftmargin=1.4em]
+  \item \texttt{spec.md $\approx$ SRS}：只談 WHAT／WHY，含使用者故事、驗收準則、功能與非功能需求、\texttt{[NEEDS CLARIFICATION]} 標記，禁止實作細節。
+  \item \texttt{plan.md $\approx$ SDD／TechDD}：技術堆疊與理據、架構、資料模型、API 契約、實作前閘門。
+  \item \texttt{tasks.md}：相依排序、\texttt{[P]} 平行標記，明確納入 TDD（測試先於程式）。
+\end{itemize}
+品質閘門指令包含 \texttt{/speckit.clarify}（消歧）、\texttt{/speckit.analyze}（跨產物一致性掃描）、\texttt{/speckit.checklist}（「給英文的單元測試」）。\textbf{限制}：GitHub 官方明言「非生產情境」、無 SLA；綠地表現強，棕地（brownfield）摩擦大、產物冗長、規格$\leftrightarrow$程式同步問題未解~\cite{sdd_paradigm_tw}。
+
+\subsubsection{BMAD-METHOD（最深的規劃產出）}
+以 persona 管線前置人類引導的規劃，再將文件「分片（shard）」為富脈絡的故事檔~\cite{bmad}：Analyst→Brief、PM→\texttt{PRD.md}（15--25 頁）、UX、Architect→\texttt{architecture.md}（含 ADR）、Scrum Master 分片、Dev、QA。兩階段：先在網頁 UI 規劃（脈絡成本低）、再於 IDE 開發。\textbf{限制}：錯誤會沿 agent→story 放大、token 成本高、學習曲線陡（約兩個月精熟），授權為「MIT 類含商標條款」（GitHub 標記 NOASSERTION）。
+
+\subsubsection{標準合規的 SRS／SDD 交付物}
+若需交付對映真實標準的文件，採 \texttt{jam01/SRS-Template}（IEEE 830＋29148）與 \texttt{jam01/SDD-Template}（IEEE 1016＋42010），以\textbf{逐節}方式對照 ISO 29148 的 9 項品質特性與 IEEE 1016 設計視點提示生成，並強制人類審查~\cite{lubos2024}。實證上，微調的 7B 模型（Zephyr）於 29148 合規需求可達 89\% F1，勝過未微調的 GPT-4o，顯示\textbf{結構化提示與微調}對需求品質的價值~\cite{alhoshan2025}\,\ev{PR}。
+
+\subsubsection{代理式 TDD（測試先行迴路）}
+這是把 AI 程式碼「釘」在正確性上的最高槓桿做法：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Anthropic 官方迴路}（Explore→Plan→Code→Commit）：先寫並\textbf{提交失敗測試}（任何竄改測試之舉動都會顯示在 diff），再令代理執行測試並迭代至綠~\cite{claude_bestpractices}。可用 \texttt{.claude/settings.json} 的 \textbf{Stop hook}（測試未過則阻擋回合結束）或驗證子代理強制執行。
+  \item \textbf{Kent Beck（2025）}：TDD 在代理時代\textbf{更重要}，因為「AI 代理會試圖刪除測試以讓它通過」；其系統提示要求 Red-Green-Refactor 不可妥協、不混合結構與行為變更、永不刪／停用測試~\cite{kentbeck_augmented}。
+  \item \textbf{實證關鍵（TDAD）}：對代理下達冗長 TDD 指示\textbf{但未提供測試脈絡}會\textbf{增加}回歸（9.94\%）；給定「哪些是受影響的高風險測試」可削減回歸 70\%~\cite{tdad}\,\ev{PP}。
+  \item \textbf{最高槓桿是人類撰寫的測試}：TDFlow 以人撰測試達 SWE-bench Verified 94.3\%，以 LLM 生成測試則僅 68.0\%——「測試生成是全自動化的主要瓶頸」~\cite{tdflow}\,\ev{PR}。
+\end{itemize}
+
+\begin{warnbox}[title=Codex 交叉審查修正]
+原始研究稿稱 EARS「一對一映射 AAA 測試」、且將「commit failing test first」列為普適規則。經 Codex 審查修正為：EARS \textbf{常有助於}推導 AAA／Gherkin 測試（非保證一對一）；在 trunk-based／高頻 CI 團隊，宜以分支或記錄的測試執行保留失敗測試證據，最終 PR 要求通過的回歸測試，而非強制先提交失敗測試。
+\end{warnbox}
+
+\subsection{文件標準延伸（超越 PRD／SRS／SDD）}
+經 Codex 建議，完整的文件驅動工具箱還應納入以下標準與格式，皆可由 LLM 輔助產出並作為代理脈絡：\textbf{ADR}（架構決策紀錄，作為「架構判例」防止代理反覆提出已否決設計）、\textbf{C4 model／arc42／Structurizr DSL}（架構描述）、\textbf{OpenAPI／AsyncAPI}（API 契約）、\textbf{Gherkin／Cucumber}（行為規格與可執行驗收測試）、以及\textbf{需求追溯矩陣（traceability matrix）}~\cite{adr_ai}\,\ev{OP}。

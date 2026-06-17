@@ -1,0 +1,69 @@
+\section{可立即融入的工具生態：Skill／MCP／CLI（RQ3）}
+
+\subsection{CLI 編碼代理}
+CLI 代理已收斂為數個強勁選項。下表按整體實用性排序（星數為 2026-06-18）~\cite{ecosystem_data}：
+
+\begin{footnotesize}
+\begin{longtable}{@{}p{2.3cm}p{2.4cm}p{1.3cm}p{1.6cm}p{4.6cm}p{1.3cm}@{}}
+\caption{CLI 編碼代理比較}\label{tab:cli}\\
+\toprule
+\textbf{工具} & \textbf{Repo} & \textbf{星數} & \textbf{授權} & \textbf{差異化價值} & \textbf{採用} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{工具} & \textbf{Repo} & \textbf{星數} & \textbf{授權} & \textbf{價值} & \textbf{採用} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Claude Code & anthropics/claude-code & 133k & 專有 & 最強代理＋最深客製化（CLAUDE.md、Skills、slash、subagent、hooks、MCP） & YES \\
+\addlinespace
+opencode & sst/opencode & 176k & MIT & 開放、供應商中立（75+ providers）、client/server、LSP 診斷 & YES \\
+\addlinespace
+Gemini CLI & google-gemini/gemini-cli & 105k & Apache-2.0 & 1M token 脈絡、慷慨免費額度 & YES \\
+\addlinespace
+Codex CLI & openai/codex & 92k & Apache-2.0 & 最佳原生 GitHub 整合、意圖驅動；AGENTS.md & YES \\
+\addlinespace
+Cline & cline/cline & 63k & Apache-2.0 & 逐步人類核可；MCP marketplace（IDE 擴充） & YES \\
+\addlinespace
+Goose & block/goose & 50k & Apache-2.0 & 供應商中立、捐予 Linux Foundation；MCP 擴充最廣 & YES／TRIAL \\
+\addlinespace
+Aider & Aider-AI/aider & 46k & Apache-2.0 & git 原生多檔編輯、tree-sitter repomap；無 MCP & TRIAL \\
+\addlinespace
+Continue & continuedev/continue & 34k & Apache-2.0 & 高度客製 IDE 助手；控制權優先 & TRIAL \\
+\end{longtable}
+\end{footnotesize}
+
+\noindent 經 Codex 審查補充之其他重要代理：\textbf{Amazon Q Developer CLI}（與 Kiro CLI 共用技術，不應與 Kiro 混為一談）、\textbf{Sourcegraph Amp}（2025--26 主流代理、AGENTS.md 採用者）、\textbf{JetBrains AI Assistant／Junie}（IntelliJ 系團隊）、\textbf{Roo Code}（Cline 家族 VS Code 代理）~\cite{ecosystem_data}。\textbf{審查校準}：opencode 星數雖最高，但以星數排名過於激進；Claude Code 在能力與企業採用上仍居首；Aider 雖無 MCP 且發版趨緩，其 git 原生、小爆炸半徑（small blast radius）對偏好顯式 patch 審查的團隊仍有價值。
+
+\subsection{Model Context Protocol（MCP）：代理的工具標準}
+MCP 是讓 LLM 應用以統一介面連接外部工具與資料源的開放標準（被稱為「AI 工具的 USB-C」）~\cite{mcp_wiki}。由 Anthropic 於 2024 年 11 月開源，2025 年 12 月捐予 Linux Foundation 旗下 Agentic AI Foundation（創始成員含 Block、OpenAI、AWS、Google、Microsoft）。OpenAI（Agents SDK、ChatGPT）、Google DeepMind（Gemini）、Microsoft（Copilot Studio、Windows 11 預覽）皆已支援；據 Anthropic（2025-12）約有每月 9{,}700 萬次 SDK 下載、逾 10{,}000 個生產中伺服器~\cite{mcp_wiki}。\textbf{結論：MCP 已實質贏得標準之爭，於其上建構為低風險。}
+
+\subsubsection{MCP 伺服器起手包}
+\begin{center}\small
+\begin{tabular}{@{}p{3.2cm}p{4.2cm}p{1.3cm}p{4.6cm}@{}}
+\toprule
+\textbf{伺服器} & \textbf{Repo} & \textbf{星數} & \textbf{價值} \\
+\midrule
+Context7 & upstash/context7 & 58k & 即時、版本正確的函式庫文件入提示 \\
+GitHub MCP & github/github-mcp-server & 31k & 官方完整 repo 管理、零設定遠端 \\
+Playwright MCP & microsoft/playwright-mcp & 34k & 真實瀏覽器自動化、本地、免憑證 \\
+Chrome DevTools MCP & ChromeDevTools/chrome-devtools-mcp & 44k & 網頁除錯、Lighthouse 效能、網路／console \\
+Reference servers & modelcontextprotocol/servers & 87k & 官方積木（filesystem／git／fetch／memory） \\
+Supabase MCP & supabase/mcp & 2.7k & DB／auth／schema／edge functions（若使用 Supabase） \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{精簡起手堆疊：Context7 + GitHub MCP + Playwright}（網頁加 Chrome DevTools，用 Supabase 則加其 MCP），約涵蓋 80\% 的代理工作流~\cite{ecosystem_data}。目錄可用 \texttt{punkpeye/awesome-mcp-servers}（89k★）；官方 MCP Registry 仍為 preview，建議「觀望」。
+
+\subsubsection{Context7（最低門檻、最高回報）}
+Context7（upstash/context7，58k★，MIT）將\textbf{即時、版本正確的函式庫文件與範例}注入提示，消除過時訓練資料造成的幻覺。安裝為 MCP 伺服器：於客戶端設定指向 \texttt{npx -y @upstash/context7-mcp}（或遠端端點），提示中加 \texttt{use context7} 觸發。Simon Willison 亦強調「脈絡管理是第一技能」，Context7 正是低成本的脈絡供給~\cite{willison_llm}。
+
+\subsubsection{自建私有 MCP 伺服器（企業安全採用的關鍵）}
+經 Gemini 與 Codex 指出，企業最安全的代理採用路徑，是\textbf{為內部 API／資料建置私有 MCP 伺服器}，並以\textbf{最小權限憑證、allowlist、伺服器程式碼審查、預設停用於敏感 repo}為前提。MCP 擴大了攻擊面，可能洩漏 repo／客戶資料，因此私有 MCP 必須納入機密範圍化與稽核日誌（詳見第 6.4 節治理）。
+
+\subsection{評測與可觀測性（評估 AI 輸出是否真的變好）}
+經 Gemini 審查補入：要判斷規格／代理輸出是否持續改善，需\textbf{evals}。Martin Fowler 團隊將「儘早建立 Evals」列為建構 GenAI 產品的核心模式~\cite{fowler_patterns}\,\ev{OP}。實用工具包含 \textbf{promptfoo}、\textbf{DeepEval}（提示與輸出評測）；對代理式 SE，亦有 \textbf{SWE-bench Verified／Pro}、\textbf{Terminal-Bench} 等基準與\textbf{倉庫內建 eval harness} 作為品質閘門~\cite{martinez2025}。\textbf{警語}：SWE-bench Verified 已因飽和／污染被 OpenAI 退役於前沿評測（其稽核發現最難實例中約 59\% 含瑕疵測試），改建議 SWE-bench Pro；分數反映的是\textbf{系統（含 scaffold）}而非單純模型能力~\cite{agentless,martinez2025}。
+
+\subsection{Skill 與「脈絡作為控制面」}
+Anthropic 的 \textbf{Agent Skills}（\texttt{SKILL.md}）以\textbf{漸進揭露（progressive disclosure）}三層載入（L1 中繼資料約 100 token 常駐；L2 本體 <5k token 觸發時載入；L3 綁定檔案按需讀取），讓可重用專業以「自訂 \texttt{/create-prd} 之類技能」封裝~\cite{anthropic_skills}。配合 \textbf{hooks／steering} 自動化（pre-commit 掃描、存檔時維護測試覆蓋率）即構成團隊級的標準化能力。\textbf{脈絡工程（context engineering）}（Anthropic 2025-09 正式定義為「策劃並維護最適 token 集合」、管理「注意力預算」與「context rot」）是駕馭代理的底層技能~\cite{context_eng}。

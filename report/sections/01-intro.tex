@@ -1,0 +1,28 @@
+\section{緒論}
+
+\subsection{背景與動機}
+大型語言模型在軟體工程（Software Engineering, SE）任務上的能力，於 2023--2026 年間發生了量級躍遷。以權威基準 SWE-bench 為例，2023 年發表時最佳模型（Claude 2）僅能解決 1.96\% 的真實 GitHub issue→PR 任務~\cite{swebench}；至 2025 年中，SWE-bench Verified 上的最佳成績已達約 70--75\%~\cite{martinez2025}。與此同時，產業採用率急速攀升：Google／DORA 2025 報告指出約 90\% 的開發專業人員已使用 AI 工具~\cite{dora2025}；Anthropic 對其內部約 200{,}000 筆 Claude Code 對話的分析顯示，「實作新功能」的工作佔比由 14.3\% 升至 36.9\%、「設計與規劃」由 1.0\% 升至 9.9\%~\cite{anthropic_work}。
+
+這一躍遷將軟體開發的瓶頸從「撰寫程式碼」轉移到「界定需求、約束與驗證」。當 AI 代理（agent）能以秒級速度產生程式碼時，\textbf{人類審查與規格界定的能力}成為新的限制因素~\cite{sonar2026,dora2025}。這直接催生了本報告的核心議題：在 LLM 驅動下，軟體工程應採取何種開發範式，才能既享受生成速度、又維持工程紀律？
+
+\subsection{問題意識：敏捷與「文件回歸」的張力}
+2001 年《敏捷宣言》主張「可運作的軟體重於詳盡的文件」（working software over comprehensive documentation）。然而 LLM 代理本身\textbf{沒有判斷力}，只能消費被明確寫下的脈絡（context）；於是「文件」以一種新形態回歸——不再是給人讀的死文件，而是\textbf{給機器消費、可版本控管、可執行的規格}~\cite{kiro_specs,speckit_blog,grove_newcode}。這就是 2025 年崛起的\textbf{規格驅動開發（Spec-Driven Development, SDD）}。
+
+與之對立的是 Andrej Karpathy 於 2025 年初提出的「vibe coding」——「完全交給感覺、忘記程式碼存在」~\cite{karpathy_vibe}。多項安全稽核顯示，純 vibe coding 的生產級應用問題嚴重（如某稽核中 65\% 有安全問題、58\% 至少一項嚴重漏洞）~\cite{oxsecurity}\,\ev{VN}。因此本報告關注的不是「要不要用 AI」，而是\textbf{如何在敏捷節奏下，以文件／規格與測試作為控制面，紀律化地駕馭 AI 代理}。
+
+\subsection{研究問題}
+本報告圍繞四個研究問題（Research Questions）：
+\begin{description}[leftmargin=2.4em,style=nextline]
+  \item[\textbf{RQ1（典範）}] LLM 驅動下的軟體開發範式為何？SDD／文件驅動與敏捷如何融合？SDD 與傳統 PRD／SRS／SDD／TDD 文件的關係與差異為何？
+  \item[\textbf{RQ2（文件產出）}] 有哪些\textbf{實用、可立即使用}的方法與工具，能以 LLM 產出高品質的 PRD、SRS、SDD 與支援 TDD？如何對應到 ISO／IEC／IEEE 等真實標準？
+  \item[\textbf{RQ3（工具生態）}] 可\textbf{立即融入開發}的 Skill、MCP 與 CLI 工具有哪些？其成熟度、採用度（GitHub 星數）、授權與風險為何？
+  \item[\textbf{RQ4（證據與風險）}] 現有實證證據對 AI 輔助開發的生產力與品質有何結論？團隊應如何進行\textbf{風險校準後}的採用？
+\end{description}
+
+\subsection{研究範圍、方法摘要與貢獻}
+本研究以「結果與應用導向」為原則，刻意偏重\textbf{可直接採用}的工具與工作流程，而非純理論。範圍涵蓋規格／文件驅動範式、PRD／SRS／SDD／TDD 的 LLM 產出、CLI 代理與 MCP 生態、敏捷儀式的調適、以及品質與安全治理。方法上採用\textbf{多代理研究}（6 個並行研究代理）並輔以\textbf{雙模型（Codex、Gemini）交叉審查}（詳見第 2 節）。
+
+本報告的主要貢獻為：(1) 提出 SDD 與傳統需求工程文件的對映框架，並論證其「新穎性在於執行機制而非規格實務」；(2) 彙整一份可立即落地的\textbf{工具矩陣}（工具→文件→用法），含星數與成熟度；(3) 建立\textbf{證據分級}下的風險校準採用路線圖；(4) 將安全與治理（permission、sandboxing、MCP 審查、審查產能節流）列為一等實務。
+
+\subsection{報告結構}
+第 2 節說明研究方法與證據分級；第 3 節論述典範轉移（RQ1）；第 4 節為文件產出工具與方法（RQ2）；第 5 節為 Skill／MCP／CLI 工具生態（RQ3）；第 6 節為敏捷調適與品質保證；第 7 節彙整實證證據與風險（RQ4）；第 8 節提出立即可落地的方案與路線圖；第 9 節為結論與限制。
