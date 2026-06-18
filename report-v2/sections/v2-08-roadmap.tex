@@ -1,0 +1,48 @@
+\section{升級版落地路線圖（前沿校準）}
+
+本節把前沿研究收斂為\textbf{對已投入一年的團隊}的具體行動,依「槓桿 × 證據強度 × 可行性」排序。
+
+\subsection{工具堆疊：常見基線 vs 前沿增量}
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}p{4.4cm}Y@{}}
+\toprule
+\textbf{層} & \textbf{常見基線} & \textbf{v2 前沿增量} \\
+\midrule
+脈絡檢索 & Context7 & \textbf{Serena}（LSP 符號級）＋ Semble（語意）＋ ast-grep MCP（結構重構） \\
+脈絡管理 & 精簡 CLAUDE.md & \textbf{microcompaction}（工具輸出回傳路徑＋預覽）＋ server-side compaction＋KV-cache 紀律 \\
+代理記憶 & （無） & \textbf{Mem0}（跨階段召回）＋ Graphiti/Zep（時態事實） \\
+既有系統 & （無） & \textbf{MarkItDown}（舊文件入庫）＋ DeepWiki／Google Code Wiki（反向 SDD） \\
+追溯治理 & EARS & \textbf{OpenFastTrace／StrictDoc}（需求$\leftrightarrow$測試$\leftrightarrow$程式碼,CI 可檢查） \\
+多代理 & 單一代理 & \textbf{Claude Squad}＋\textbf{Backlog.md}（一任務一代理一 PR）;GitHub Copilot \texttt{/fleet} \\
+驗證 & 人撰測試 & \textbf{Guides+Sensors harness}（exit-2 hooks）＋ promptfoo eval＋\textbf{Qodo Merge} 審查 \\
+規格 & Spec-Kit & \textbf{OpenSpec}（棕地）;以\textbf{執行}（閘門）取代\textbf{文件} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{下一季應採用的前沿實踐（排序）}
+\begin{enumerate}[leftmargin=1.7em]
+  \item \textbf{建立 Guides+Sensors harness 與自我修正閘門}（最高槓桿,證據強）：以 PostToolUse／Stop \textbf{hooks（exit code 2）}阻擋完成,直到 type-check／lint／測試／mutation 通過;自訂 ESLint formatter \textbf{注入自我修正指引};加一道 LLM 耦合度 sensor;加 \textbf{test-ratchet} hook（禁刪失敗測試）。理由：harness 值 10--20 分（infra-noise p<0.01）。
+  \item \textbf{把脈絡當分頁記憶}（即刻、零基礎設施）：每個大型工具回傳\textbf{路徑＋$\sim$2KB 預覽}而非整塊;開啟 microcompaction／clear\_tool\_uses＋compact;\textbf{把輸入長度當品質旋鈕}；保護 KV-cache。
+  \item \textbf{把「執行證明」設為 PR 進入閘門,並以 eval 評結果}：人審前要求終端輸出／截圖／一個「revert 會失敗」的測試;由 20--50 個真實失敗種出 eval,可靠性關鍵路徑用 pass\textasciicircum k。
+  \item \textbf{艦隊採「一寫多讀」,配獨立脈絡審查代理}：上限 3--5 代理 × 5--6 任務;探索／搜尋／\textbf{審查}子代理隔離脈絡（隔離有助益,每 PR $\sim$2 bug）;\textbf{狀態變更單一寫入者};每 worktree 配拋棄式執行環境;以 judge 代理收尾。
+  \item \textbf{把既有系統接上文件鏈}：MarkItDown 匯入舊文件;DeepWiki／Google Code Wiki 反向產生 SDD;OpenFastTrace 反向追溯補需求$\leftrightarrow$程式碼。
+  \item \textbf{建立自我演進、受治理的技能庫}：任務後 Reflect$\rightarrow$Create（Letta 模式）提交新技能到 git;強模型撰寫、便宜模型執行;定期 merge/prune 與 provenance＋tests（SKILLFOUNDRY)；技能視為\textbf{程式碼供應鏈}（掃描可執行腳本）。
+  \item \textbf{把反覆的審查回饋編成 repo-local「taste skills」}（收據式）：套用「講兩次就編碼」;每個品味／審查技能＝完成前須跑的 checklist。
+  \item \textbf{在有界、規格良好的範圍試 Ralph 式夜間迴路}（實驗）：cron 產出小而可審的 diff、宣告式規格、單執行緒 build/test 背壓;greenfield／低爆炸半徑先行。
+\end{enumerate}
+
+\subsection{三階段（前沿校準版）}
+\begin{keybox}[title=Phase 1（0--1 月）：驗證層先行]
+不急著加新代理——先把\textbf{Guides+Sensors harness}（exit-2 hooks、test-ratchet）與\textbf{microcompaction}上線;裝 \textbf{Serena};對一個既有模組做\textbf{反向文件化}（DeepWiki＋MarkItDown）。量測交付前置、審查工時、缺陷逃逸。
+\end{keybox}
+\begin{keybox}[title=Phase 2（1--3 月）：閉環與追溯]
+導入 \textbf{OpenFastTrace／StrictDoc} 追溯＋CI 需求覆蓋閘門;\textbf{Qodo Merge} 多代理審查＋promptfoo eval（種 20--50 失敗案例);\textbf{Claude Squad＋Backlog.md} 跑有界艦隊（3--5×5--6),配拋棄式執行環境與機密最小權限。
+\end{keybox}
+\begin{keybox}[title=Phase 3（3--6 月）：自我演進與規模化]
+建立\textbf{自我演進技能庫}（Letta Reflect→Create＋治理)；把反覆回饋編成 taste skills;以 \textbf{SWE-bench Pro 商業子集}風格的倉庫內 eval 持續量測;評估 GitHub Copilot \texttt{/fleet} 或 Devin「管 Devin」於有界非關鍵 repo;追蹤\textbf{組織級} DORA 指標。
+\end{keybox}
+
+\subsection{給主管的一句話（v2 增補）}
+不要再投資「自動寫 PRD」這類淺層工具;真正的槓桿在\textbf{驗證層}（harness／eval／追溯）、\textbf{既有系統反向文件化},與\textbf{有紀律的代理艦隊}。動能比星數重要,閉環比生成數量重要,\textbf{當責永遠是人}。

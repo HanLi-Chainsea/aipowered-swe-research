@@ -1,0 +1,63 @@
+\section{主要來源（依主題）}
+\footnotesize
+所有 URL 與 repo 均於 2026-06-18 經研究代理查證;星數為當日快照,變動快速。標 \ev{PR} 為同儕審查／受控實驗。
+
+\subsection*{前沿技術與 harness}
+\begin{itemize}[leftmargin=1.3em]
+  \item Anthropic, \emph{Building agents: harness design for long-running apps} (2026-03-24). code.claude.com／anthropic.com/engineering/harness-design-long-running-apps.
+  \item Anthropic, \emph{Infrastructure noise in agent evaluations} (2026-02-05) \ev{PR}. anthropic.com/engineering/infrastructure-noise.
+  \item Anthropic, \emph{Effective context engineering for AI agents} (2025-09-29); \emph{Demystifying evals for AI agents} (2026-01-09). anthropic.com/engineering.
+  \item Anthropic, \emph{Equipping agents for the real world with Agent Skills} (2025-10-16); Skills best practices. platform.claude.com/docs.
+  \item Chroma (Hong, Troynikov, Huber), \emph{Context Rot} (2025-07-14) \ev{PR}. trychroma.com/research/context-rot.
+  \item Cognition, \emph{Multi-agents are working / one writer many readers} (2026-04-22). cognition.ai/blog.
+  \item Manus, \emph{Context Engineering for AI Agents} (2025-07-18). manus.im/blog.
+  \item Simon Willison, \emph{Scaling long-running autonomous coding} (2026-01-19); \emph{Code proven to work} (2025-12-18); \emph{Claude Skills} (2025-10-16). simonwillison.net.
+  \item Geoffrey Huntley, \emph{Ralph} (2025-07-14), \emph{The Loop} (2026-01-17); HumanLayer, \emph{A Brief History of Ralph} (2026-01-06). ghuntley.com／humanlayer.dev.
+  \item Armin Ronacher, \emph{Agents are hard} (2025-11-21), \emph{The Final Bottleneck} (2026-02-13). lucumr.pocoo.org.
+  \item Addy Osmani, \emph{Long-running agents} (2026-04-28). addyosmani.com.
+  \item Birgitta Böckeler (Thoughtworks), \emph{Sensors for coding agents} (2026-05-27). martinfowler.com.
+  \item Developers Digest, \emph{Managing a fleet of Claude agents} (2026-06-11), \emph{Taste skills} (2026-05-30).
+\end{itemize}
+
+\subsection*{學術（RL／基準／技能學習）}
+\begin{itemize}[leftmargin=1.3em]
+  \item SWE-RL (Meta/FAIR), arXiv:2502.18449, NeurIPS 2025 \ev{PR}; Self-Play SWE-RL, arXiv:2512.18552（provisional）.
+  \item SWE-bench Pro (Scale AI), arXiv:2509.16941; SWE-Lancer (OpenAI), arXiv:2502.12115 \ev{PR}.
+  \item Letta, \emph{Skill Learning} (2025-12-02); SAGE, arXiv:2512.17102; SKILLFOUNDRY, arXiv:2604.03964（provisional）.
+  \item “Don't Break the Cache”, arXiv:2601.06007; Codified context, arXiv:2602.20478（provisional）.
+\end{itemize}
+
+\subsection*{多代理編排}
+\begin{itemize}[leftmargin=1.3em]
+  \item Claude Squad (smtg-ai/claude-squad), Backlog.md (MrLesk/Backlog.md), Superset (superset-sh/superset), Conductor (conductor.build), Gastown (gastownhall/gastown), coder/mux, Nimbalyst (was Crystal), dmux.
+  \item 雲端：GitHub Copilot Coding Agent (\texttt{/fleet}, Copilot App)、Devin 2.x「Devin manages Devins」(Cognition)、Factory Droids+Missions、Google Jules、Amp (Sourcegraph)。
+  \item 沙箱：E2B、Modal Sandboxes、Daytona、Vercel Sandbox、Fly.io Sprites、Container-Use (Dagger)、Anthropic sandbox-runtime。
+  \item 已死／停更：Vibe Kanban（母公司 2026-04 倒閉）、Terragon、Codegen、uzi。※ Ruflo/claude-flow 宣稱待查證。
+\end{itemize}
+
+\subsection*{脈絡工程／檢索／記憶}
+\begin{itemize}[leftmargin=1.3em]
+  \item 打包：Repomix (yamadashy/repomix)、Headroom (chopratejas/headroom)、Gitingest、code2prompt、Yek。
+  \item 檢索 MCP：Serena (oraios/serena)、Semble (MinishLab/semble)、ast-grep MCP、codebase-memory-mcp、Probe、CodeGraphContext。
+  \item 記憶：Mem0 (mem0ai/mem0)、Graphiti/Zep (getzep/graphiti)、Letta (letta-ai/letta)、Memori、Cognee。
+\end{itemize}
+
+\subsection*{CLI 代理與協定}
+\begin{itemize}[leftmargin=1.3em]
+  \item CLI：Goose (aaif-goose/goose)、Amp (ampcode.com)、Forge (antinomyhq/forgecode)、Pi (earendil-works/pi)、Crush (charmbracelet/crush)、cmux (manaflow-ai/cmux)、Auggie (augmentcode/auggie)。
+  \item 協定：A2A (Linux Foundation, v1.0 2026-01)、ACP (Zed)、AGENTS.md、SKILL.md / agentskills.io、MCP Apps、AG-UI、llms.txt。Agentic AI Foundation (Linux Foundation, 2025-12-09)。
+\end{itemize}
+
+\subsection*{規格／追溯／反向文件／評測／審查}
+\begin{itemize}[leftmargin=1.3em]
+  \item 規格：OpenSpec (Fission-AI/OpenSpec)、Tessl (tessl.io)、Agent OS (buildermethods/agent-os)、Traycer、spec-workflow-mcp、cc-sdd (gotalab/cc-sdd)。※「AI-SDD CLI」查無此產品。
+  \item 追溯：OpenFastTrace (itsallcode/openfasttrace)、StrictDoc (strictdoc-project/strictdoc)、Sphinx-Needs、Doorstop;Trace.Space（商業）。
+  \item 反向文件：DeepWiki (Cognition)、Google Code Wiki (codewiki.google)、MarkItDown (microsoft/markitdown)、deepwiki-open (AsyncFuncAI)、FSoft-AI4Code/CodeWiki (ACL 2026)、Swimm 2.0。
+  \item 評測：promptfoo (promptfoo/promptfoo)、Inspect AI (UK AISI)、DeepEval;基準 SWE-bench Pro、Terminal-Bench、Multi-SWE-bench、SWE-rebench。
+  \item 審查：Qodo Merge (qodo-ai/pr-agent)、Graphite Agent、Baz、cubic、Entelligence;Cursor BugBot、Anthropic Claude Code Review、Augment。Martian Code Review Bench（獨立基準）。
+\end{itemize}
+
+\subsection*{實證基線}
+\begin{itemize}[leftmargin=1.3em]
+  \item Sonar 驗證落差調查 (2026-01-08) \ev{VN}；Faros AI 遙測；DORA 2024／2025 \ev{PR}；METR RCT, arXiv:2507.09089 \ev{PR}；Spracklen et al. slopsquatting, USENIX Security 2025, arXiv:2406.10279 \ev{PR}。
+\end{itemize}

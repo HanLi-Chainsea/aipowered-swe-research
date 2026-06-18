@@ -1,0 +1,15 @@
+\section{結論與限制}
+
+\subsection{結論}
+本報告聚焦\textbf{前沿與落地},而非主流工具普查。三條對已投入一年的團隊最具槓桿的軸線是：(1) \textbf{文件治理閉環}——把 BRD 到 Traceability 串成可稽核資產,使審查從讀程式碼升級為核對鏈結;(2) \textbf{既有系統反向文件化}——以 MarkItDown／DeepWiki／OpenFastTrace 把棕地系統接上文件鏈,這是最被低估、對既有系統最實用的一步;(3) \textbf{前沿實踐}——以近期動能而非累積星數選工具,並把重心放在\textbf{驗證層}（Guides+Sensors harness、eval、pass\textasciicircum k）、\textbf{脈絡即分頁記憶}、\textbf{一寫多讀的代理艦隊},與\textbf{自我演進技能庫}。
+
+最核心的判斷:程式碼生成已廉價,交付物是「\textbf{可運作的證明}」;瓶頸由撰寫$\rightarrow$審查$\rightarrow$驗證$\rightarrow$當責逐層上移,而\textbf{當責永遠在人}。harness／基礎設施已是可量測且常勝過換模型的槓桿(infra-noise p<0.01);動能比星數重要,閉環比生成數量重要。
+
+\subsection{限制與查證警語}
+(1) 本版仍為來源考證,未本機實測;能力宣稱以一手來源為準。(2) \textbf{多項 2026 年 GitHub 星數看似膨脹}（如 claude-mem $\sim$83k、某些方法論 repo),本報告\textbf{以發布節奏／釋出頻率作為較可靠的動能訊號},星數僅供參考。(3) \textbf{「AI-SDD CLI」查無此產品}（為類別標籤,非工具),其真實對應為 cc-sdd 或 OpenSpec;「CodeWiki」實為三個不同事物（見第 3 節)。(4) 部分自評基準分數（某些記憶工具 95--96\% 召回)未經獨立複現;\textbf{2026-04 UC Berkeley RDI「多數基準可被刷分」之說標為待獨立確認}。(5) 工具生態變動極快,本報告為 2026-06-18 快照。
+
+\subsection{後續工作}
+建議以 Phase 1 在一個既有模組上\textbf{實測}：上線 Guides+Sensors harness 與反向文件化,蒐集團隊自身的交付前置時間、審查工時與缺陷逃逸,以本地證據覆蓋本報告之文獻推論;並以倉庫內 eval harness 對 AI 輸出持續量測。
+
+\subsection*{AI 使用揭露}
+本報告之檢索、彙整與初稿由 LLM 多代理系統（6 個前沿研究代理）協助產生,並經人類統整;量化指標與工具狀態均經一手來源查證,無法確認者已標記或排除。

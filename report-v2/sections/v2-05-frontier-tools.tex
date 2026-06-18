@@ -1,0 +1,65 @@
+\section{前沿工具生態：以「近期動能」排序}
+
+本節以\textbf{近期動能}（star velocity、近半年發布、募資、GitHub Trending）而非累積星數排序,並誠實標註\textbf{已死／停更}者。標 \hot{動能} 者為近半年高成長或新發布,變動極快,須自行複核。
+
+\subsection{多代理編排（近半年動能最強的子領域）}
+\textbf{宏觀判斷}：此類在近半年「寒武紀大爆發」（30+ 工具）。\textbf{worktree-per-agent 已是基本盤}（Claude Code 已內建 \texttt{isolation: worktree}）,差異化上移到\textbf{閉環}：能把代理輸出$\rightarrow$跑 CI$\rightarrow$回饋失敗$\rightarrow$解合併衝突$\rightarrow$開乾淨 PR 者才值得投資。\textbf{已有傷亡}：Vibe Kanban（母公司 2026-04 倒閉,轉社群維護）、Terragon／Codegen（2026-01 雙雙死亡）。
+
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}p{2.2cm}Yp{1.5cm}@{}}
+\toprule
+\textbf{工具} & \textbf{動能／狀態} & \textbf{說明} & \textbf{評級} \\
+\midrule
+\textbf{Claude Squad} & 7.8k★,穩定 & \textbf{最安全的 OSS 本地 runner}：Go TUI、AGPL、支援最廣、track record 最長 & ADOPT \\
+\textbf{Backlog.md} & 5.8k★,MIT & \textbf{正交的任務協調層}（非 runner）：Markdown 任務,代理動工前先讀;搭配任一 runner & ADOPT \\
+Superset（YC P26） & \hot{$\sim$11.9k★/6mo} 最高 OSS 動能 & 最具野心（「100+ agents」）;但 \textbf{ELv2 非 OSS}、僅 macOS、實測穩定約 5--7 個 & TRIAL \\
+Conductor（YC S24） & 募資 \$22M,閉源 & UX 最精緻、資金最足;閉源、僅 macOS & TRIAL \\
+Gastown & $\sim$16k★,不穩 & Yegge 相關;「Mayor／Refinery」是\textbf{最具巧思的 OSS 架構}（解合併佇列＋持久狀態）;「\$100/hr 燒錢是真的」 & R\&D \\
+coder/mux & 1.8k★ & 來自 Coder;\textbf{橋接本地 worktree 與遠端 SSH 環境}（罕見） & WATCH \\
+Vibe Kanban & $\sim$27k★ & \textbf{母公司 2026-04 倒閉},轉社群 Apache-2.0 & \textbf{勿建依賴} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\textbf{雲端／背景平台}：\textbf{GitHub Copilot Coding Agent}（\hot{\texttt{/fleet} 2026-04、Copilot App 2026-06}）——\textbf{若已在 GitHub,投報比最高}：跑在你的 Actions／secrets 內、零新供應商、預設平行;\textbf{Devin「Devin 管 Devin」}（Cognition,$\$26$B 估值）——協調者於獨立 VM 生成／監控子 Devin,\textbf{目前出貨中最成熟的平行架構},降價 25×;\textbf{Factory Droids+Missions}（$\$220$M Series C）——SDLC 全幅自動化,動能最高,企業鎖定風險;\textbf{Google Jules}（CI Fixer 自閉環,被低估）。已死勿用：Terragon、Codegen。
+
+\subsection{脈絡工程：程式碼檢索與打包}
+Context7 等已是常見基本盤。\textbf{升級點}是 symbol/LSP 級檢索（編譯器精確、零幻覺、token 成本正比於符號而非檔案）與隨需打包：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Serena}（oraios/serena,$\sim$25.5k★,MS／GitHub 贊助）——\textbf{大型多語言 repo 的最高槓桿安裝}：LSP 符號級導航,消除盲目讀檔。
+  \item \textbf{Semble}（$\sim$5.2k★,CPU-only、免 API key、$\sim$250ms 索引、$\sim$98\% token 削減）——兩分鐘補上語意搜尋。
+  \item \textbf{ast-grep MCP}——結構化 pattern 重構與 lint 規則撰寫,代理可先驗證再大規模套用。
+  \item \textbf{Repomix}（$\sim$26.4k★,\texttt{npx repomix --compress}）——一次性外部 LLM 交付的標準打包器;若代理迴路產生大量工具輸出,改用 \hot{Headroom}（$\sim$31.6k★/5mo,語意壓縮\textbf{中介層},可逆檢索——本報告動能最強的單一工具）。
+  \item \textbf{codebase-memory-mcp}（\hot{4 週內 +900★}）——單一無相依二進位、158 語言知識圖、arXiv 背書,最值得關注的新秀。
+\end{itemize}
+
+\subsection{代理長期記憶}
+讓代理跨工作階段持久召回,避免每次重貼歷史（naïve 做法約 19.5M tokens/年/代理）：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Mem0}（$\sim$58.8k★,雲端 MCP、免費層、驗證最佳）——\textbf{從這裡開始}。
+  \item \textbf{Graphiti／Zep}（$\sim$27.6k★,雙時態知識圖,facts 帶有效期）——當事實會隨時間變動而需正確失效時採用。
+  \item \textbf{Memori}（捕捉執行軌跡而非僅對話）——值得關注的角度。
+\end{itemize}
+\textbf{查證警語}：部分記憶工具的自評分數（如某些 95--96\% 召回）未經獨立複現;claude-mem 約 83k★ 數字異常,均須自行核對。
+
+\subsection{新興 CLI 代理（近半年崛起,排除已知）}
+排除 Claude Code／Codex／Gemini CLI／opencode／Aider 後,值得認真試的（依動能）：
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{2.0cm}p{2.6cm}Yp{1.4cm}@{}}
+\toprule
+\textbf{工具} & \textbf{動能} & \textbf{差異化} & \textbf{評級} \\
+\midrule
+\textbf{Goose} & $\sim$49.7k★,半年近倍增 & 成熟、捐予 Linux Foundation、供應商中立、70+ MCP 擴充 & ADOPT \\
+\textbf{Amp} & 閉源,獨立公司 & token 不設限哲學;「Oracle」二模型批判者、「Librarian」跨 repo 搜尋 & ADOPT \\
+\textbf{Forge} & \hot{$\sim$7.4k★/5mo} 最快 & Rust、300+ 模型、三模式（TUI／one-shot／ZSH 外掛）;Apache-2.0 & ADOPT \\
+\textbf{Pi} & \hot{$\sim$63.6k★/3mo} 爆發 & 極簡 harness、sub-1,000-token 系統提示、「lazy skills」、自我擴展 & TRIAL（研究架構） \\
+\textbf{cmux} & \hot{$\sim$22.3k★/4mo} & 為代理打造的終端機（agent hooks、可腳本瀏覽器、等待態通知） & TRIAL \\
+\textbf{Auggie}（Augment） & 233★（薄包裝） & 但 \textbf{SWE-bench Pro 第一（51.8\%）};大型 monorepo／CI & TRIAL \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{新興互通協定（皆為真實,非空談）}
+MCP 之外的協定層正在成形,且\textbf{皆已落地}（無空談）。依穩固度：\textbf{A2A}（Agent2Agent,Linux Foundation,\textbf{v1.0 穩定,2026-01};Azure／Bedrock 生產採用——最institutionally穩固）$>$ \textbf{AGENTS.md}（LF,60k+ repos,28+ 工具;\textbf{注意：Claude Code 原生讀 CLAUDE.md 而非 AGENTS.md,建議 AGENTS.md 為真實來源、CLAUDE.md \texttt{@import} 或 symlink}）$\approx$ \textbf{SKILL.md}（開放標準,$\sim$40 工具,\texttt{gh skill} CLI）$\approx$ \textbf{ACP}（Agent Client Protocol,Zed＋JetBrains 原生,「coding agent 版 LSP」,解 agent$\leftrightarrow$編輯器）$\approx$ \textbf{MCP Apps}（Anthropic＋OpenAI,工具於聊天內呈現 UI）$>$ \textbf{AG-UI}（CopilotKit,pre-v1.0）$>$ \textbf{llms.txt}（真實但早期,影響有限）。\textbf{匯流點}：MCP、AGENTS.md、Goose、SKILL.md 均已歸於 \textbf{Agentic AI Foundation}（Linux Foundation,2025-12-09 成立,2026-06 約 190 成員）——事實上的代理標準機構。

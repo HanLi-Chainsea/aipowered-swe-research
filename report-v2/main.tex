@@ -1,0 +1,96 @@
+% !TEX program = lualatex
+% Compile: latexmk -lualatex -interaction=nonstopmode main.tex
+\documentclass[11pt]{ltjsarticle}
+
+%==================== Fonts: 標楷體 ====================
+\usepackage{fontspec}
+\usepackage{luatexja-fontspec}
+\newcommand{\FONTDIR}{/home/han/.local/share/fonts/}
+\setmainjfont{MoeStandardKai.ttf}[Path=\FONTDIR,AutoFakeBold=2.2,AutoFakeSlant=0.2]
+\setsansjfont{MoeStandardKai.ttf}[Path=\FONTDIR,AutoFakeBold=3.0]
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.92]
+
+%==================== Layout ====================
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype}\usepackage{setspace}\onehalfspacing
+\usepackage{enumitem}\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+
+%==================== Tables / graphics ====================
+\usepackage{booktabs}\usepackage{longtable}\usepackage{array}\usepackage{tabularx}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1A1A2E}\definecolor{accent}{HTML}{0F4C81}
+\definecolor{accent2}{HTML}{B8860B}\definecolor{good}{HTML}{1B6E3C}
+\definecolor{rowg}{HTML}{F2F4F8}\definecolor{warn}{HTML}{8B2635}
+\usepackage{colortbl}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ev}[1]{\textcolor{accent}{\textsf{\footnotesize[#1]}}}
+\newcommand{\hot}[1]{\textcolor{warn}{\textbf{#1}}}     % momentum flag
+
+%==================== Headings ====================
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent}LLM 驅動軟體工程開發範式 v2 — 前沿與落地}
+\fancyhead[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage[most]{tcolorbox}
+\newtcolorbox{keybox}[1][]{colback=rowg,colframe=accent,boxrule=0.8pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,#1}
+\newtcolorbox{warnbox}[1][]{colback=warn!6,colframe=warn,boxrule=0.8pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,#1}
+\newtcolorbox{gb}[1][]{colback=good!7,colframe=good,boxrule=0.8pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,#1}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent2,citecolor=accent,
+  pdftitle={LLM 驅動軟體工程開發範式研究報告 v2：前沿工具與落地},pdfauthor={程曦資訊 AI 實習生 李傳漢}}
+
+\title{\sffamily\bfseries\color{ink}\Huge LLM 驅動軟體工程開發範式\\[2mm]
+\Large 研究報告 v2：前沿工具、文件治理閉環與落地\\[4mm]
+\large 以「文件／規格驅動」為骨幹,聚焦近期趨勢（star velocity 與近半年新工具）、\\
+既有系統反向文件化、需求追溯治理,與多代理前沿實踐}
+\author{\sffamily 程曦資訊\quad AI 實習生\quad 李傳漢}
+\date{\sffamily 2026 年 6 月 18 日}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+本報告是一份\textbf{完整且獨立}的技術研究,面向\textbf{已實作 AI 輔助開發約一年、對主流工具（Claude Code、Cursor、Spec-Kit、BMAD、Kiro、Context7 等）已屬熟稔}的工程團隊。鑑於此讀者群,本報告\textbf{不重述主流工具的入門普查},而把篇幅集中於三條最具實務槓桿、卻最常被忽略的軸線：(1) \textbf{文件治理閉環}——從 BRD 到 Traceability 的完整文件鏈,使文件成為可稽核資產而非參考資料；(2) \textbf{既有系統的反向文件化}——以 MarkItDown、DeepWiki／Google Code Wiki 等將舊文件與遺留程式碼轉為 AI 可讀、可維護的 SRS／SDD；(3) \textbf{前沿工具與技術}——以\textbf{近期動能（star velocity、近半年新發布）}而非累積星數為準,涵蓋多代理編排（Claude Squad、Conductor、container-use）、脈絡工程與代理記憶（Repomix、Serena、Mem0／Letta）、新興 CLI 與協定（Crush、Factory droid、Amp；ACP、MCP-UI）、評測與審查新秀,以及 subagent 艦隊、skills 化、spec-as-tests 等前沿實踐。第 1 節先以自足篇幅交代範式基線,後續各節即可獨立閱讀。所有工具均經查證並標註動能與成熟度。\textbf{（檔名中的「v2」僅為團隊存檔與對照用途,本報告本身為完整獨立之研究。）}
+\end{abstract}
+
+\vspace{1mm}
+\begin{keybox}[title=本報告範圍與閱讀方式]
+本報告為\textbf{完整獨立}之研究,聚焦\textbf{前沿與落地}：文件治理閉環、既有系統反向文件化、近期動能工具、前沿技術,與落地路線圖。第 1 節先自足地交代範式基線（不需外部前置閱讀）。標記 \hot{動能} 代表近半年高成長／新發布,變動快、須自行複核。
+\end{keybox}
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{sections/v2-01-positioning.tex}
+\input{sections/v2-02-docchain.tex}
+\input{sections/v2-03-reverse-doc.tex}
+\input{sections/v2-04-traceability.tex}
+\input{sections/v2-05-frontier-tools.tex}
+\input{sections/v2-06-eval-review.tex}
+\input{sections/v2-07-frontier-techniques.tex}
+\input{sections/v2-08-roadmap.tex}
+\input{sections/v2-09-conclusion.tex}
+\input{sections/v2-refs.tex}
+
+\clearpage
+\section*{附錄：證據等級約定（Evidence Grade）}
+\addcontentsline{toc}{section}{附錄：證據等級約定}
+全文以下列標記區分證據強度：\ev{PR}＝同儕審查／受控實驗；\ev{OD}＝官方一手文件；\ev{PP}＝預印本；\ev{VN}＝廠商／商業來源（具利益衝突風險）；\ev{OP}＝專家意見／實務報告。動能標記 \hot{動能} 代表近半年高成長或新發布,變動快、須自行複核。
+
+\end{document}

@@ -1,0 +1,34 @@
+\section{前沿評測、基準與 AI 程式碼審查}
+
+「審查是新瓶頸」已是普遍共識。本節給出\textbf{驗證層}的前沿工具：評測 harness（量測 AI 輸出是否真的變好）、仍具鑑別力的基準,以及 CodeRabbit／Greptile 之後的新一代審查器。
+
+\subsection{評測 harness 與基準}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{harness}：\textbf{promptfoo}（$\sim$22k★,2026-03 被 OpenAI 收購、仍 MIT)——最佳通用 coding-agent harness＋紅隊;\textbf{Inspect AI}（UK AISI)——嚴謹＋沙箱隔離、200+ 內建 eval;\textbf{DeepEval}（pytest 原生、指標最豐)。
+  \item \textbf{基準（現在仍有鑑別力者）}：\textbf{SWE-bench Pro}（Scale AI)——\textbf{用它};其商業／保留子集是抗污染最強的分區。\textbf{Terminal-Bench}（真實 CLI／ops,$\sim$88\% 近飽和)。\textbf{Multi-SWE-bench}（ByteDance,唯一認真的 7 語言基準,被低估)。\textbf{SWE-rebench}（滾動去污染,適合當\textbf{污染稽核}工具)。
+\end{itemize}
+
+\begin{warnbox}[title=基準的兩個誠實警語（須自行複核）]
+(1) \textbf{SWE-bench Verified 已飽和／污染}（解答洩漏比例偏高),\textbf{$>$80\% 的分數應視為「過／不過」的門檻而非排名};真實企業任務的 \textbf{Verified$\rightarrow$Pro 落差達 15--35 分},是最重要的實務結論。(2) 研究代理回報一則 \textbf{2026-04 UC Berkeley RDI 的稽核},指多數基準可經評測基礎設施漏洞被「刷到」接近 100\%——本報告對此\textbf{標為待獨立確認};實務含義是：\textbf{信任保留／商業子集與自行運行的 scaffold,不信任自評公開分數}。
+\end{warnbox}
+
+\subsection{新一代 AI 程式碼審查（CodeRabbit／Greptile 之後）}
+獨立基準參考 Martian Code Review Bench（開放方法,優於廠商自評)。\textbf{元趨勢}：整併已開始（Korbit$\rightarrow$Boost、Gitar$\rightarrow$Sonar,同月);\textbf{多代理平行審查}在召回上勝出;「\textbf{夜間掃描}」與「\textbf{生產回饋迴路}」是下一世代架構。
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}p{2.4cm}Yp{1.2cm}@{}}
+\toprule
+\textbf{工具} & \textbf{資金／動能} & \textbf{差異化} & \textbf{評級} \\
+\midrule
+\textbf{Qodo Merge}（ex PR-Agent） & \$120M,$\sim$10.7k★ & 多代理平行、F1＋召回最佳、可自架、平台廣 & \textbf{Tier 1 首選} \\
+\textbf{Graphite Agent}（ex Diamond） & \$52M,Anthropic 投資 & 原生 stacked-PR 感知 & Tier 1 \\
+\textbf{Baz} & \$8M & 精確率第一、以你自家 PR 歷史訓練、Bedrock & Tier 1 \\
+cubic & YC X25 & IDE 式導航＋夜間全庫掃描 & Tier 2 \\
+Entelligence & \$5M & 生產回饋迴路＋工程指標＋活文件 & Tier 2 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent 另：Cursor BugBot（最佳 Autofix、2M+ PRs/月)、Anthropic Claude Code Review（2026-03,多代理,深但約 20 分鐘／\$15--25 每次)、Augment Code Review（大型 monorepo 專長,約 \$1.50／PR)。\textbf{審查校準}：AI 審查定位為\textbf{第二遍分流},人類擁有權與針對性測試仍是最終閘門。
+
+\subsection{把驗證做成閉環}
+結合第 7 節的 Guides+Sensors：在代理迴路內以\textbf{確定性 sensor}（type check／ESLint／mutation／Semgrep）先行自我修正,再以多代理審查器做第二遍,最後人類核可。\textbf{評測不是一次性}——以 20--50 個真實失敗案例種出 eval 套件,對可靠性關鍵路徑用 \textbf{pass\textasciicircum k}（k 次全過,捕捉 pass@k 隱藏的可靠度),持續監測飽和。

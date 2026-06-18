@@ -1,0 +1,42 @@
+\section{前沿技術與實踐（近半年）}
+
+\begin{keybox}[title=一句話定調]
+程式碼生成已廉價,交付物變成「\textbf{程式碼可運作的證明}」。瓶頸由\textbf{撰寫}$\rightarrow$\textbf{審查}$\rightarrow$\textbf{驗證}$\rightarrow$\textbf{當責／品味}逐層上移。勝出的團隊建立\textbf{驗證層}（可執行規格兼作 eval＋Guides/Sensors harness＋品味技能）、以\textbf{單一寫入者}紀律跑代理艦隊、把\textbf{脈絡當分頁記憶}、並採用\textbf{自我演進的技能庫}。harness／基礎設施已是可量測的效能槓桿,常\textbf{勝過換模型}。
+\end{keybox}
+
+\subsection{Subagent 艦隊：如何productively跑 5--20+ 代理}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{階層式艦隊＋規格 vendored 進 repo}（Wilson Lin／Cursor,經 Willison 2026-01）：planner$\rightarrow$sub-planner$\rightarrow$worker$\rightarrow$judge;以 git submodule 把規格作為\textbf{共享真相}防止平行 worker 漂移,每輪以獨立 \textbf{judge 代理}把關完成 \ev{OP}。
+  \item \textbf{有界 > 最大化}（Developers Digest 2026-06）：\textbf{3--5 代理 × 5--6 任務}、上限約 16 併發;機器強制兩道閘門——\textbf{lock-file 閘門}序列化共享資源、\textbf{hooks 以 exit code 2 阻擋完成}直到測試通過。成本：單人 $\sim$\$13/日 $\rightarrow$ 5--10 代理 \$50--130/日 \ev{VN}。
+  \item \textbf{worktree 只給檔案隔離,不給執行期隔離}（Penligent;Claude Code 2026-02 內建 worktree）：平行代理仍會在 port／DB／快取／建置產物上衝突 $\rightarrow$ 每個 worktree 配\textbf{拋棄式執行環境}（動態 port、獨立 DB）。
+  \item \textbf{速率限制（rate-limit）而非硬體,才是 5--10 平行代理的真正天花板}。
+\end{itemize}
+
+\subsection{自主迴路：Ralph 與夜間 cron}
+Geoffrey Huntley 的 \textbf{Ralph loop}：\texttt{while :; do cat PROMPT.md | <agent>; done}——每輪相同固定提示、\textbf{以檔案系統為記憶}（刻意規避 context rot）、「一輪一件事」、約 500 子代理做讀／搜尋但\textbf{建置／測試單執行緒}作為背壓 \ev{OP}。HumanLayer 的生產化改良：以\textbf{夜間 cron 產出小而可審的 diff}（非巨型 PR）、\textbf{宣告式規格優於命令式};greenfield／低爆炸半徑先試。
+
+\subsection{長時程 harness 設計（含最硬的一項數據）}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Anthropic 三代理 harness}（planner／generator／evaluator,2026-03）：兩種失敗模式——「\textbf{context anxiety}」（脈絡將滿時提前收尾 $\rightarrow$ 以\textbf{完整 context reset＋結構化交接產物}修正,勝過摘要式壓縮）、「\textbf{self-eval bias}」（生成者自誇 $\rightarrow$ doer 與 judge 分離,evaluator 用 Playwright MCP 對「sprint 契約」驗收）。成本：20 分鐘單人 \$9;6 小時完整 harness \$200（約 20×,但產出顯著更佳） \ev{OD}。
+  \item \hot{\textbf{基礎設施雜訊是可量測的效能槓桿}}（Anthropic 2026-02,\textbf{本報告證據最強,p<0.01}）：harness 資源配置對 Terminal-Bench 2.0 分數的影響\textbf{大於頂尖模型之間的差距}（6 分差;infra 錯誤率 5.8\%$\rightarrow$0.5\%）。\textbf{行動：每個任務指定兩個資源參數（保證配額＋硬性 kill 門檻);對任何 <3 分且未匹配 infra 的排行榜差距存疑} \ev{PR}。
+  \item \textbf{狀態置於模型之外}（Addy Osmani 2026-04）：append-only 事件日誌、context reset 配交接檔、「\textbf{test ratchet}」hook（禁止代理刪除失敗測試——具體的反 reward-hacking 機制）。
+  \item \textbf{直接 SDK harness}（Armin Ronacher）：建於原生 SDK 而非框架;刻意放置 cache breakpoint、易變資料走 reinforcement 訊息而非系統提示;所有工具寫入共享虛擬檔案系統使無工具死路;「echo 工具」複述任務清單可量測地推進進度;MCP $\rightarrow$ skills/CLI 遷移。
+\end{itemize}
+
+\subsection{脈絡工程進階}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{壓縮已是參數化 API 原語}（\texttt{compact\_20260112}）：設 trigger 門檻、自訂 instructions（\textbf{點名絕不可丟的產物}）、pause\_after\_compaction。
+  \item \hot{\textbf{Microcompaction／工具結果分頁到磁碟}}（已是 Claude Code／Codex CLI／OpenCode 預設）：大型工具輸出存檔,以 $\sim$2KB 預覽＋路徑取代,按需再取。\textbf{行動：每個大型工具回傳「路徑＋預覽」,絕不回傳整塊 blob}（最可操作的單一技巧）。
+  \item \textbf{context rot}（Chroma,18 模型實證）：所有模型隨輸入變長而非均勻退化,即使任務瑣碎;\textbf{把輸入長度當品質旋鈕,不只是成本／上限}。
+  \item \textbf{KV-cache 是第一指標}（Manus）：cached vs uncached 約 10× 成本;前綴位元組穩定、用 logit masking 遮蔽工具而非移除（移除會破壞 cache）。
+  \item \textbf{「一個寫入者,多個讀取者」}（Cognition 2026-04 翻轉其反多代理立場）：多代理可\textbf{貢獻智能}（搜尋／審查／探索）但\textbf{寫入單執行緒};隔離脈絡的審查代理每 PR 找出約 2 個 bug（58\% 嚴重）且\textbf{脈絡越短、注意力越深}。定律：\textbf{發散探索靠隔離脈絡,收斂狀態靠單一寫入者}。
+\end{itemize}
+
+\subsection{Skills 作為新抽象與自我演進技能庫}
+\textbf{SKILL.md＋三階段漸進揭露}（Discovery 僅 name+description $\rightarrow$ Activation 載入本體 $\rightarrow$ Execution 讀檔／跑腳本;\textbf{參考檔在被讀取前不耗 token}$\rightarrow$能力對脈絡\textbf{次線性}成長）。Willison 稱其「可能比 MCP 更重要」：\textbf{別把 MCP 搬進 skills,而用 skills 編碼「何時／如何」呼叫 MCP};把\textbf{條件式脈絡}移出常駐 CLAUDE.md 到可觸發的 skills。\textbf{前沿（Voyager 應用於 SWE）}：Letta Skill Learning 的 Reflect$\rightarrow$Create 迴路（任務後把方法／陷阱／驗證寫成 git 管理的技能;Terminal-Bench 2.0 \hot{+36.8\% 相對、$-$15.7\% 成本}）;SKILLFOUNDRY（arXiv）以 provenance＋tests＋merge/prune 對治\textbf{技能庫腐化}。
+
+\subsection{RL 訓練的 SWE 代理：對「使用者」的含義}
+SWE-RL（Meta,規則式 diff 相似度獎勵,Llama3-70B$\rightarrow$41\% Verified、湧現 OOD 泛化）、Self-Play SWE-RL（自生 bug 課程,+10.4 Verified／+7.8 Pro）等顯示：\textbf{RL 模型隱性地為可驗證、測試驅動迴路而調}。實務含義：(1) \textbf{harness／scaffold 值 10--20 分,常勝過選模型};(2) \textbf{給 RL 模型可執行測試 harness 讓它迭代},「只寫 patch」會浪費能力;(3) test-time compute 擴展\textbf{需外部驗證者}（平行取樣後跑\textbf{你的}測試來選,別 sample-and-hope);(4) \textbf{在陌生程式碼庫的真正新穎多檔任務上,預期 <50\%}——拆成小的可驗證單元,人類留在規劃／決策面。
+
+\subsection{下一個瓶頸：驗證 $\rightarrow$ 當責 $\rightarrow$ 品味}
+共識\textbf{層層堆疊}：\textbf{驗證落差}（Sonar：96\% 不完全信任 AI 程式碼,僅 48\% 提交前必審;Faros：高 AI 團隊 PR 合併 +98\% 但審查時間 +91\%）$\rightarrow$\textbf{規格即 eval}（Grove：帶 ID 與範例提示的版本化規格,同時是生成源與評分標準）$\rightarrow$\textbf{Eval-Driven Development}（Anthropic：評\textbf{結果／終態}而非工具呼叫序列;進階是 pass@k 對 pass\textasciicircum k）$\rightarrow$\textbf{交付物是「證明」非 diff}（Willison：「電腦永遠無法被究責——那是你的工作」）$\rightarrow$\textbf{當責是不可化約的瓶頸}（Ronacher）$\rightarrow$\textbf{harness = Guides＋Sensors}（Böckeler：feedforward 指引＋feedback 感測器;自訂 ESLint formatter 注入自我修正文字;「\textbf{harnessability} 成為一等架構準則」）$\rightarrow$\textbf{品味成為新瓶頸並化為基礎設施}（把標準編成 repo-local「\textbf{taste skills}」,代理完成前須跑並回報 checklist「收據」;「\textbf{若人類講了兩次,工作流就在漏知識}」）。\textbf{反向制衡}（TW Radar Vol 34）：SDD 列「Assess」,警示「bitter lesson」與認知債——在採用重型規格框架前,先把確定性閘門推進代理迴路。

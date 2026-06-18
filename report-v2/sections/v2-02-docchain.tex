@@ -1,0 +1,29 @@
+\section{文件治理閉環：從 BRD 到 Traceability}
+
+傳統 SDD 工具多聚焦「如何用 LLM 產出單一文件（PRD／SRS／SDD）」;但對既有系統與多人團隊,真正決定 AI 開發品質的不是單一文件,而是\textbf{一條可追溯、可稽核、可被 AI 讀取的完整文件鏈}。只做「自動寫 PRD」是把工具當玩具；把\textbf{需求$\rightarrow$設計$\rightarrow$任務$\rightarrow$測試$\rightarrow$程式碼}串成閉環,才是把 AI 當工程平台。
+
+\subsection{完整文件鏈與管理意義}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}p{4.0cm}Y@{}}
+\toprule
+\textbf{文件層} & \textbf{對映標準／產物} & \textbf{管理意義與 AI 角色} \\
+\midrule
+BRD／PRD & 商業／產品需求（無正式標準） & 說清楚為什麼做、做什麼、\textbf{不做什麼};防範圍漂移。AI：訪談式產出初稿,人定價值假設 \\
+FRD／SRS & 功能規格 / ISO 29148、IEEE 830 & 把功能與限制寫成\textbf{可驗收}規格（EARS）;讓 AI 不靠猜測實作 \\
+SAD／SAS／SDD & 架構與設計 / IEEE 1016、42010、C4 & 補齊架構、模組、資料流、API;\textbf{既有系統尤其關鍵},否則 AI 易破壞架構。AI：可由程式碼反向生成（見第 3 節） \\
+TRD／Test Plan & 技術需求／測試策略 / IEEE 829 & 效能、安全、部署、測試策略;把「做完」改為「\textbf{可驗證地做對}」。AI：由 EARS 驗收準則生成測試 \\
+Traceability & 需求追溯矩陣（RTM） & 連結\textbf{需求$\leftrightarrow$設計$\leftrightarrow$任務$\leftrightarrow$測試$\leftrightarrow$程式碼};讓審查與稽核有依據（見第 4 節） \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{為何「鏈」比「文件」重要}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{AI 需要的是連續脈絡,不是孤立文件}。當 PRD、SDD、測試彼此可追溯,代理才能在任一節點取得足夠脈絡而不臆測；斷鏈處正是幻覺與架構破壞的高發區。
+  \item \textbf{審查依據}。業界共識指出「審查產能是新瓶頸」。有 Traceability,審查者能立即回答「這段程式碼對應哪條需求、哪個設計決策、哪個測試」,審查從「讀程式碼」升級為「核對鏈結」。
+  \item \textbf{稽核與合規}。受規管領域要求需求$\rightarrow$測試的雙向覆蓋;文件鏈使其自動化、可機器檢查（第 4 節工具）。
+\end{itemize}
+
+\subsection{把文件鏈變成「docs-as-code」}
+關鍵動作是讓所有文件\textbf{與程式碼同庫、純文字、可 diff、可 CI 檢查}：以 Markdown／reStructuredText 撰寫,需求帶唯一 ID,於 CI 中自動檢查「每條需求是否有對應測試與實作」。這同時服務人類審查與 AI 脈絡——\textbf{同一份可追溯文件,既是治理資產,也是代理的控制面}。下兩節分別處理「既有系統如何補上這條鏈（反向文件化）」與「如何用工具維護追溯關係」。

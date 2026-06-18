@@ -1,0 +1,16 @@
+\section{緒論與範式基線}
+
+\subsection{本報告的定位}
+本報告是一份\textbf{完整且獨立}的技術研究,面向已實作 AI 輔助開發約一年的工程團隊。對這樣的讀者,主流工具（Claude Code、Cursor、Spec-Kit、BMAD、Kiro、Context7）已是常識,且以\textbf{累積星數}排序的清單是落後指標,無法反映「現在正在發生什麼」。本報告因此做三件事：(1) 以\textbf{近期動能}（star velocity、近半年新發布、近期募資、GitHub Trending）取代累積星數作為主要排序準則；(2) 聚焦三條最具實務槓桿、卻最常被忽略的軸線——\textbf{文件治理閉環、既有系統反向文件化、前沿多代理實踐}；(3) 對每項工具誠實標註動能、成熟度與\textbf{已死／停更}狀態,並沿用文末附錄的證據分級。
+
+\subsection{範式基線（自足陳述）}
+為使後續各節可獨立閱讀,本節先以自足篇幅確立三項已被廣泛驗證的基線判斷：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{範式}：在 LLM 驅動下,軟體開發的核心工作法是\textbf{規格／文件驅動開發（Spec-Driven Development, SDD）}與敏捷的融合。LLM 代理\textbf{沒有判斷力},只能消費被明確寫下的脈絡,故「文件」以「機器可消費、可執行、與程式碼共同演化的規格」之形態回歸。其真正新穎性在\textbf{執行機制（AI 作為規格的消費者）},而非規格實務本身。vibe coding（憑感覺、不在意程式碼）與 SDD 是\textbf{紀律光譜}兩端,依風險決定強度~\cite{anthropic_contexteng}\,\ev{OD}。
+  \item \textbf{文件對映}：傳統需求工程產物在 AI-SDD 中各有對應——PRD$\leftrightarrow$\texttt{spec.md}、SRS（ISO/IEC/IEEE 29148、IEEE 830）$\leftrightarrow$\texttt{requirements.md}（EARS 句法）、SDD（IEEE 1016）$\leftrightarrow$\texttt{design.md}／\texttt{plan.md}、sprint backlog$\leftrightarrow$\texttt{tasks.md},並新增治理／脈絡類產物（\texttt{constitution.md}、steering、AGENTS.md／CLAUDE.md）。
+  \item \textbf{實證}：AI 是\textbf{放大器}而非魔法——對綠地、規格明確、低資歷任務增益明確,對資深複雜任務可能變慢（一項對資深開發者的預註冊 RCT 顯示反而慢約 19\%）;約 25--40\% 的 AI 生成程式碼帶漏洞,套件幻覺（slopsquatting）構成供應鏈風險。故需\textbf{風險校準},並保留人類審查、人類撰寫的測試、精簡且人撰的文件,與運維治理~\cite{metr2025,slopsquatting}\,\ev{PR}。
+\end{itemize}
+這三項基線是本報告的出發點;後續各節在此之上,專注於\textbf{前沿與落地}。
+
+\subsection{閱讀地圖}
+第 2 節：文件治理閉環（BRD$\rightarrow$Traceability）；第 3 節：既有系統反向文件化；第 4 節：需求追溯工具鏈（docs-as-code）；第 5 節：前沿工具生態（動能排序）；第 6 節：前沿評測與審查；第 7 節：前沿技術與實踐；第 8 節：落地路線圖；第 9 節：結論。\textbf{凡標 \hot{動能} 者為近半年高成長或新發布,須自行複核版本與狀態。}

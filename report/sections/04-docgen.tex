@@ -2,6 +2,29 @@
 
 本節彙整以 LLM 產出軟體工程文件的\textbf{可立即使用}方法。星數為 2026-06-18 之 GitHub API 快照。
 
+\subsection{文件命名對照：不要只搜尋 PRD／SRS／SDD}
+同一條「文件驅動」鏈在不同公司與工具中會使用不同縮寫；若只搜尋 PRD 或 SRS，會漏掉架構、技術需求、測試與反向文件化工具。建議以「層次」而非縮寫理解：
+
+\begin{center}\small
+\begin{tabular}{@{}p{1.6cm}p{4.7cm}p{6.8cm}@{}}
+\toprule
+\textbf{縮寫} & \textbf{全名} & \textbf{層次與用途} \\
+\midrule
+BRD／MRD & Business／Market Requirements Document & 業務／市場層：Why、商業規則、客群與約束 \\
+PRD & Product Requirements Document & 產品層：What、使用者故事、範圍與 Non-goals \\
+FRD／FRS & Functional Requirements Document／Spec & 功能層：What exactly、行為與邊界案例 \\
+SRS／SyRS & Software／System Requirements Specification & 技術需求層：What + constraints，常對映 ISO 29148／EARS \\
+SAD／SAS／SA & Software Architecture Document／Spec & 架構層：How（structure），C4／arc42／Structurizr／Mermaid \\
+SDD／TDD & Software／Technical Design Document & 設計層：How（detail），資料模型、API、模組、ADR \\
+TRD／TRS & Technical Requirements Document／Spec & 技術規格：平台、效能、安全、相容性、部署限制 \\
+TP／TDD & Test Plan／Test Design Document & 驗證層：測試策略、測試設計、覆蓋需求與風險 \\
+RTM & Requirements Traceability Matrix & 治理層：需求$\rightarrow$設計$\rightarrow$任務$\rightarrow$測試$\rightarrow$程式碼追溯 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent 因此完整管線應表述為 \textbf{BRD／PRD $\rightarrow$ FRD／SRS $\rightarrow$ SAD／SAS／SDD／ADR $\rightarrow$ TRD／TP／測試案例 $\rightarrow$ RTM}。其中「TDD」尤其易混淆，可能指 Technical Design Document、Test Design Document，或 Test-Driven Development；報告中需依上下文明確標註。
+
 \subsection{主工具矩陣（工具 → 文件 → 用法）}
 \begin{footnotesize}
 \begin{longtable}{@{}p{2.9cm}p{2.9cm}p{6.2cm}p{1.4cm}p{1.6cm}@{}}
@@ -23,6 +46,10 @@
 \addlinespace
 \textbf{AWS Kiro IDE} & \texttt{requirements.md}(EARS)、\texttt{design.md}、\texttt{tasks.md} & Kiro spec 工作流；「Quick Plan」一次產三檔；含 Hooks／Steering & 專有 & GA（2025-11） \\
 \addlinespace
+\textbf{AI-SDD CLI} & \texttt{requirements.md}(EARS)、\texttt{design.md}(Mermaid)、\texttt{tasks.md}、實作 & \texttt{npx ai-sdd} 安裝至 Claude Code／Cursor／Gemini／Codex／Copilot／Windsurf；\texttt{/sdd:spec-init}→\texttt{requirements}→\texttt{design}→\texttt{tasks}→\texttt{impl} & npm & 新興、低摩擦試點 \\
+\addlinespace
+\textbf{SDD Framework MCP} & spec lint、依賴圖、impact、trace、coverage、CI & \texttt{pip install sdd-framework} 或 MCP 設定 \texttt{command: sdd, args: [mcp]}；強項是檢查規格與追溯，而非只生成文件 & 小眾 & v1.7.0，LobeHub 未驗證 \\
+\addlinespace
 \textbf{Claude Code Interview} & \texttt{SPEC.md} & 提示：以 \texttt{AskUserQuestion} 訪談我，再寫完整規格到 \texttt{SPEC.md}→\texttt{/clear}→新工作階段執行 & 內建 & 官方文件化工作流 \\
 \addlinespace
 \textbf{Claude Code Agent Skills} & 任意自訂文件 & 建 \texttt{\textasciitilde/.claude/skills/create-prd/SKILL.md}（YAML name+description）→ \texttt{/create-prd} & 內建 & 官方支援 \\
@@ -42,6 +69,22 @@
 \textbf{Kent Beck TDD 系統提示} & TDD 強制 & 貼入系統提示／\texttt{CLAUDE.md}（Red-Green-Refactor、永不刪測試） & — & 權威 \\
 \addlinespace
 \textbf{Claude Code 官方 TDD} & TDD 工作流 & 提示「先寫\textbf{失敗}測試→確認失敗→提交→實作至通過→不改測試→迭代至綠」 & 內建 & 官方 \\
+\addlinespace
+\textbf{PRD MCP servers} & PRD、模板、驗證、記憶 & Saml1211：\texttt{npx -y prd-creator-mcp}；AINative：\texttt{npx ainative-prd-mcp}，含 ZeroDB 持久記憶／版本歷史／平台感知 & 35／小眾 & 試點，不作核心治理 \\
+\addlinespace
+\textbf{Microsoft MarkItDown} & 舊 BRD／SRS／SDD／表格→Markdown & \texttt{markitdown file.pdf -o file.md}；支援 Office／PDF／HTML／CSV／JSON／ZIP，亦可接 Azure Content Understanding & 155k & 活躍、資料入口工具 \\
+\addlinespace
+\textbf{RepoDoc AI} & repo→BRD／TRD／Test Strategy／README & 貼 public GitHub URL；SaaS 生成 PDF／Markdown；適合 demo 或公開 repo 反向文件化 & SaaS & Watch／需資安審查 \\
+\addlinespace
+\textbf{CodeWiki} & 既有 repo→SAD／SDD／架構圖／資料流圖 & \texttt{pip install git+https://github.com/FSoft-AI4Code/CodeWiki.git}→\texttt{codewiki generate}；支援多語言與 Mermaid 圖 & 1.3k & ACL 2026，研究級新工具 \\
+\addlinespace
+\textbf{RepoAgent} & 既有 repo→持續更新之程式文件 & \texttt{pip install repoagent}→\texttt{repoagent run}；可用 pre-commit 依程式碼 diff 更新 Markdown & 990 & arXiv 2024，發版較慢 \\
+\addlinespace
+\textbf{divar-ir/ai-doc-gen} & repo→README／API／架構／AI assistant config & 多代理分析 code structure、data flow、dependency、request flow、API；GitLab MR 整合、OpenTelemetry／Langfuse & 729 & GitLab 團隊可試 \\
+\addlinespace
+\textbf{SRS Workflow Generation} & SRS PDF→DOT workflow graph & MooncoonDev 專案，從 SRS 生成流程圖並用 precision／recall／F1 評估 & 0 & 研究原型 \\
+\addlinespace
+\textbf{StrictDoc／Doorstop／OpenFastTrace} & RTM／需求追溯／CI 驗證 & StrictDoc 管理 \texttt{.sdoc} UID；Doorstop 以 YAML 存需求／測試；OpenFastTrace 於 CI 檢查追溯 & 0.3k--0.6k & 星數低但治理價值高 \\
 \end{longtable}
 \end{footnotesize}
 
@@ -58,6 +101,9 @@
 
 \subsubsection{BMAD-METHOD（最深的規劃產出）}
 以 persona 管線前置人類引導的規劃，再將文件「分片（shard）」為富脈絡的故事檔~\cite{bmad}：Analyst→Brief、PM→\texttt{PRD.md}（15--25 頁）、UX、Architect→\texttt{architecture.md}（含 ADR）、Scrum Master 分片、Dev、QA。兩階段：先在網頁 UI 規劃（脈絡成本低）、再於 IDE 開發。\textbf{限制}：錯誤會沿 agent→story 放大、token 成本高、學習曲線陡（約兩個月精熟），授權為「MIT 類含商標條款」（GitHub 標記 NOASSERTION）。
+
+\subsubsection{AI-SDD CLI 與 SDD Framework MCP（新興 SDD 工具）}
+直接 URL 驗證後，AI-SDD CLI 與 SDD Framework MCP 應從「未驗證」升為\textbf{試點候選}。AI-SDD CLI 以 \texttt{npx ai-sdd} 將 SDD slash commands 裝入 Claude Code、Cursor、Gemini CLI、Codex CLI、GitHub Copilot、Qwen Code、Windsurf 等 agent，產出 \texttt{requirements.md}（EARS）、\texttt{design.md}（Mermaid）、\texttt{tasks.md}，並支援既有專案的 \texttt{/sdd:steering}、gap validation 與 design validation~\cite{aisddcli}\,\ev{OD}。SDD Framework MCP 則更像治理層：提供 spec lint、依賴圖、impact analysis、wave execution、traceability、coverage、orphan detection 與 CI checks~\cite{sddframework}\,\ev{OD}。前者適合\textbf{低摩擦導入}，後者適合建立\textbf{規格品質閘門}；兩者都仍需實測產物品質、最近活躍度與安全模型。
 
 \subsubsection{標準合規的 SRS／SDD 交付物}
 若需交付對映真實標準的文件，採 \texttt{jam01/SRS-Template}（IEEE 830＋29148）與 \texttt{jam01/SDD-Template}（IEEE 1016＋42010），以\textbf{逐節}方式對照 ISO 29148 的 9 項品質特性與 IEEE 1016 設計視點提示生成，並強制人類審查~\cite{lubos2024}。實證上，微調的 7B 模型（Zephyr）於 29148 合規需求可達 89\% F1，勝過未微調的 GPT-4o，顯示\textbf{結構化提示與微調}對需求品質的價值~\cite{alhoshan2025}\,\ev{PR}。
@@ -77,3 +123,17 @@
 
 \subsection{文件標準延伸（超越 PRD／SRS／SDD）}
 經 Codex 建議，完整的文件驅動工具箱還應納入以下標準與格式，皆可由 LLM 輔助產出並作為代理脈絡：\textbf{ADR}（架構決策紀錄，作為「架構判例」防止代理反覆提出已否決設計）、\textbf{C4 model／arc42／Structurizr DSL}（架構描述）、\textbf{OpenAPI／AsyncAPI}（API 契約）、\textbf{Gherkin／Cucumber}（行為規格與可執行驗收測試）、以及\textbf{需求追溯矩陣（traceability matrix）}~\cite{adr_ai}\,\ev{OP}。
+
+\subsection{反向文件化：從 code 補齊 SAD／SDD／TRD}
+若團隊已有一年以上 AI 研發經驗，最大的痛點通常不是「產出第一版 PRD」，而是\textbf{既有系統的架構與技術文件缺口}。此時應把 code-to-docs 工具視為 brownfield SDD 的入口：
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{CodeWiki}（FSoft-AI4Code/CodeWiki）：ACL 2026 接收之開源框架，針對大型多語言 codebase 生成 repository-level 文件，含階層式分解、遞迴 multi-agent 分析、文字＋Mermaid 架構圖／資料流圖／sequence diagram。論文報告整體品質 68.79\%，優於 DeepWiki baseline 64.06\%~\cite{codewiki}\,\ev{PP}。定位：\textbf{反向 SAD／SDD 草稿生成器}，需人類架構審查後才能成為權威文件。
+  \item \textbf{RepoAgent}（OpenBMB/RepoAgent）：以 AST 與 git diff 產生／維護 repository-level Markdown 文件，支援 pre-commit 更新文件~\cite{repoagent}\,\ev{PP}。定位：\textbf{持續文件維護試點}；但最新發版較舊，且語言支援與噪音 diff 需試驗。
+  \item \textbf{divar-ir/ai-doc-gen}：多代理 code analysis 系統，含 code structure、data flow、dependency、request flow、API agents，並支援 GitLab merge request、自動產生 \texttt{CLAUDE.md}／\texttt{AGENTS.md}／Cursor rules、OpenTelemetry／Langfuse 觀測~\cite{aidocgen}\,\ev{OD}。定位：GitLab 團隊的開發者文件與 onboarding 試點。
+  \item \textbf{RepoDoc AI}：SaaS，貼 public GitHub repo URL 後產出 BRD、TRD、Test Strategy、README，並匯出 PDF／Markdown~\cite{repodocai}\,\ev{VN}。定位：公開 repo 或低風險 demo 的快速反向文件化；私有程式碼需先做資安與法務審查。
+  \item \textbf{MarkItDown}：將既有 Word／Excel／PDF／PPT／HTML／CSV／JSON 等轉為 Markdown，適合把舊 BRD／SRS／SAD／會議紀錄餵入 LLM 管線；其官方提醒在不可信文件上需注意 I/O 權限與沙箱~\cite{markitdown}\,\ev{OD}。
+\end{itemize}
+
+\begin{warnbox}[title=新候選工具校準]
+直接 URL 驗證後，AI-SDD CLI、SDD Framework MCP、RepoDoc AI、divar-ir/ai-doc-gen、MooncoonDev SRS workflow、Saml1211 PRD MCP、AINative PRD MCP 均有公開來源或 repo。分級應調整為：\textbf{AI-SDD CLI／SDD Framework＝可試點}；\textbf{CodeWiki＝brownfield SAD／SDD 首選試點}；\textbf{RepoDoc AI／ai-doc-gen＝反向文件化試點}；\textbf{PRD MCP＝上游輔助，不作核心治理}；\textbf{MooncoonDev＝研究原型}。
+\end{warnbox}

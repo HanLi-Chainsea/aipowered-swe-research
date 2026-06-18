@@ -1,0 +1,33 @@
+\section{既有系統的反向文件化}
+
+多數 SDD 工具聚焦\textbf{綠地}：先寫規格再生成程式碼。但團隊真正的痛點在\textbf{棕地（brownfield）}——龐大、文件不足的既有系統。反向文件化（從舊文件與既有程式碼\textbf{反向產生} SRS／SDD）是讓既有系統接上文件鏈、降低 AI 破壞架構風險的關鍵,也是近半年動能最強的子領域之一。
+
+\subsection{兩個入口：舊文件匯入 與 程式碼反向生成}
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}p{2.0cm}Yp{1.5cm}@{}}
+\toprule
+\textbf{工具} & \textbf{類型} & \textbf{用途與動能} & \textbf{採用} \\
+\midrule
+\textbf{MarkItDown}（Microsoft） & 文件匯入 & 任意格式（Word／Excel／PDF／PPT）$\rightarrow$ AI 可讀 Markdown;\hot{$\sim$155k★}。\textbf{它是「攝入層」,非文件產生器}——把公司既有 BRD／SRS／會議紀錄／Excel 需求表納入新流程的低成本入口 & \ev{OD} ADOPT \\
+\textbf{DeepWiki}（Cognition） & 程式碼$\rightarrow$文件 & 為公開 repo 即時產生可瀏覽 wiki,且提供 \textbf{MCP server} 讓代理直接消費;私有 repo 需 Devin 訂閱 & \ev{VN} Tier 1 \\
+\textbf{Google Code Wiki} & 程式碼$\rightarrow$文件 & Gemini 驅動,2025-11 預覽;\textbf{每次 commit 自動刷新}——直接對治文件漂移（目前限公開 repo） & \ev{OD} Tier 1 \\
+\textbf{deepwiki-open}（AsyncFuncAI） & 程式碼$\rightarrow$文件 & 最佳\textbf{自架} DeepWiki 替代;可接 Ollama 達\textbf{離線／氣隙}環境——適合內網敏感原始碼;\hot{$\sim$16.9k★} & \ev{OD} 自架首選 \\
+\textbf{FSoft-AI4Code/CodeWiki} & 程式碼$\rightarrow$文件 & OSS、ACL 2026 論文;8 語言、產出\textbf{架構＋sequence＋dataflow 圖}的完整產物集 & \ev{PR} OSS 全套 \\
+\textbf{Swimm 2.0} & 程式碼$\rightarrow$文件 & 商業;唯一專為\textbf{遺留主機（COBOL／JCL）}設計、以確定性靜態分析輔助 & \ev{VN} 遺留系統 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warnbox}[title=查證更正：「CodeWiki」是三個不同的東西]
+經查證,\textbf{CodeWiki} 一名指向三者,須分清：(1) \textbf{FSoft-AI4Code/CodeWiki}（真實 OSS 研究工具,ACL 2026,$\sim$1.3k★）;(2) \textbf{Google Code Wiki}（codewiki.google,Gemini,2025-11 預覽,commit 自動刷新）;(3) 一則 GitHub 功能請求（非產品）。本報告建議實務上以 \textbf{DeepWiki} 或 \textbf{Google Code Wiki} 為主、\textbf{deepwiki-open} 為自架方案。
+\end{warnbox}
+
+\subsection{反向文件化的落地用法}
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{舊文件入庫}：以 MarkItDown 將既有 BRD／SRS／設計簡報轉為 Markdown,納入 docs-as-code 倉庫,成為代理可讀脈絡。
+  \item \textbf{既有程式碼反向生成 SDD}：對缺文件的大型模組,用 DeepWiki／Google Code Wiki／FSoft CodeWiki 產生架構、資料流與 sequence 圖,作為 \texttt{design.md} 的初稿,\textbf{再由人類審核校正}（生成內容仍可能失真）。
+  \item \textbf{反向追溯（reverse tracing）}：用 OpenFastTrace 的 Reverse-Specs 技能（見第 4 節）從程式碼補出缺失需求,逐步把既有系統納入追溯鏈。
+  \item \textbf{對治漂移}：優先選 commit 觸發自動刷新者（Google Code Wiki）,或在 CI 內定期重生,避免文件再次與程式碼脫節。
+\end{enumerate}
+\textbf{要點}：反向文件化把「文件不足的既有系統」變成「AI 可讀、可維護、可追溯」的資產,是最被低估、對棕地系統槓桿最大的一步。

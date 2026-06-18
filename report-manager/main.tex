@@ -1,0 +1,139 @@
+% !TEX program = lualatex
+\documentclass[11pt]{ltjsarticle}
+
+%==================== Fonts: 標楷體 ====================
+\usepackage{fontspec}
+\usepackage{luatexja-fontspec}
+\newcommand{\FONTDIR}{/home/han/.local/share/fonts/}
+\setmainjfont{MoeStandardKai.ttf}[Path=\FONTDIR,AutoFakeBold=2.2]
+\setsansjfont{MoeStandardKai.ttf}[Path=\FONTDIR,AutoFakeBold=3.0]
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{microtype}\usepackage{setspace}\onehalfspacing
+\usepackage{enumitem}\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{booktabs}\usepackage{array}\usepackage{tabularx}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1A1A2E}\definecolor{accent}{HTML}{0F4C81}
+\definecolor{accent2}{HTML}{B8860B}\definecolor{good}{HTML}{1B6E3C}
+\definecolor{warn}{HTML}{8B2635}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent}AI 開發工具導入建議（主管摘要）}
+\fancyhead[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage[most]{tcolorbox}
+\newtcolorbox{kb}[1][]{colback=accent!6,colframe=accent,boxrule=0.8pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,#1}
+\newtcolorbox{gb}[1][]{colback=good!7,colframe=good,boxrule=0.8pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,#1}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent2,
+  pdftitle={AI 開發工具導入建議（主管摘要）},pdfauthor={程曦資訊 AI 實習生 李傳漢}}
+
+\title{\sffamily\bfseries\color{ink}\huge AI 驅動開發工具\\[1mm]\Large 導入建議精簡報告（主管摘要）}
+\author{\sffamily 程曦資訊\quad AI 實習生\quad 李傳漢}
+\date{\sffamily 2026 年 6 月 18 日}
+
+\begin{document}
+\maketitle\thispagestyle{empty}
+
+\begin{gb}[title=一句話結論]
+建議團隊以\textbf{「文件／規格驅動開發」}為核心工作法：先把 BRD／PRD、SRS／FRD、SAD／SDD、Test Plan 等文件變成可版本控管、可追溯、可被 AI 讀取的資產，再讓 AI 生成程式碼與測試。工具投資不應停在「自動寫 PRD」，而要建立\textbf{需求→設計→任務→測試→程式碼}的管理閉環。預期效益：需求更清楚、既有系統文件補齊、新人上手加快、審查更有依據；但須提醒——\textbf{AI 是「放大器」不是「魔法」，沒有規格、測試與人工審查，複雜任務反而可能更慢、更不安全。}
+\end{gb}
+
+\section{為什麼要現在做}
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{產業已全面採用}：權威調查顯示約 \textbf{90\%} 的開發者已在使用 AI 工具，這已是基本生產力配備，而非選配。
+  \item \textbf{瓶頸已轉移}：AI 讓「寫程式」變快，於是\textbf{「把需求講清楚、把架構講清楚、把驗證方式講清楚」}成為新的關鍵能力——這正是文件驅動開發的價值所在。
+  \item \textbf{有對的方法才有效益}：嚴謹研究（含一項對資深工程師的對照實驗）顯示，\textbf{沒有紀律地用 AI，資深人員反而慢約 19\%}；用對方法（綠地、需求明確）則明顯加速。差別在「方法與工具」，而這份報告就是要把方法定下來。
+\end{itemize}
+
+\section{主管應理解的文件鏈}
+不要只看 PRD。真正能管理 AI 開發品質的是一條完整文件鏈：
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}Yp{3.8cm}@{}}
+\toprule
+\textbf{文件類型} & \textbf{管理意義} & \textbf{決策重點} \\
+\midrule
+BRD／PRD & 說清楚為什麼做、做什麼、不做什麼 & 避免需求漂移與範圍失控 \\
+FRD／SRS & 把功能與限制寫成可驗收規格 & 讓 AI 不靠猜測實作 \\
+SAD／SAS／SDD & 補齊架構、模組、資料流、API 與技術設計 & 既有系統尤其需要，否則 AI 容易破壞架構 \\
+TRD／Test Plan & 說清楚效能、安全、部署與測試策略 & 把「做完」改成「可驗證地做對」 \\
+Traceability & 連結需求、設計、任務、測試、程式碼 & 讓審查與稽核有依據 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{推薦工具清單（用途與推薦理由）}
+以下為\textbf{可立即導入}的工具，皆為官方或高採用度開源專案（括號內為 GitHub 受歡迎程度，數值越高代表社群採用越廣，2026 年 6 月）。
+
+\begin{center}\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}Yp{3.6cm}@{}}
+\toprule
+\textbf{工具} & \textbf{它為我們做什麼} & \textbf{為什麼推薦} \\
+\midrule
+\textbf{GitHub Spec-Kit} & 引導團隊先產出\textbf{需求規格（SRS）、設計文件（SDD）與任務清單}，再生成程式碼 & GitHub 官方出品、社群最熱（約 11 萬星）、\textbf{免費}；能產出高品質、可版本控管的需求與設計文件，是「文件驅動」最直接的落地工具 \\
+\textbf{Claude Code} & 主力 AI 編碼助手，能讀整個專案、依規格寫碼與測試 & 能力與客製化最強、企業採用最廣；可載入團隊規範（CLAUDE.md）確保 AI 遵守我們的標準 \\
+\textbf{Codex CLI／Gemini CLI} & 輔助 AI 助手，用於交叉檢核與大型專案 & 與主力互為「第二意見」，降低單一模型盲點；Gemini 免費額度高、可讀超大專案 \\
+\textbf{Context7} & 自動把\textbf{最新、正確的技術文件}餵給 AI & 安裝最簡單、回報最高；大幅減少 AI「一本正經地寫錯」的情況 \\
+\textbf{AI-SDD CLI} & 在 Claude Code／Cursor／Codex／Gemini 等工具內提供 SDD 指令，產出 requirements、design、tasks & 新工具中最適合快速試點；比完整框架輕，能讓團隊先跑起文件→實作流程 \\
+\textbf{MarkItDown} & 把舊 Word／Excel／PDF／PPT 文件轉成 AI 可讀 Markdown & 適合把公司既有 BRD、SRS、會議紀錄、Excel 需求表納入新流程；低成本補上資料入口 \\
+\textbf{CodeWiki} & 從既有程式碼反向生成\textbf{架構文件、資料流圖、Sequence Diagram} & 新工具中最值得關注；適合補 SAD／SDD，尤其是已存在但文件不足的大型專案 \\
+\textbf{SDD Framework／StrictDoc／Doorstop／OpenFastTrace} & 管理需求 ID 與追溯關係，檢查需求是否有對應測試與實作 & 星數不高但管理價值高；能把文件從「參考資料」變成「可稽核資產」 \\
+\textbf{EARS 需求寫法} & 一套把需求寫成\textbf{可測試句型}的方法（非軟體，免成本） & NASA、Airbus、Bosch 採用；讓需求清楚到 AI 能照做、也能據以自動產生測試 \\
+\textbf{AI 程式碼審查}（如 CodeRabbit、Cursor Bugbot） & 對 AI 產出的程式碼做\textbf{第一道自動審查} & 已被大量團隊採用（GitHub 自家審查已佔逾 1/5）；定位為「初篩」，最終仍由人把關 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\textit{備選（視情況）}：\textbf{BMAD-METHOD}——適合大型專案、能產出最完整的產品需求（PRD）與架構文件，但學習成本高、需人力監督；\textbf{AWS Kiro}——功能完整的商業工具，但為付費且有平台綁定考量；\textbf{RepoDoc AI／divar-ir ai-doc-gen}——適合反向文件化試點；\textbf{Saml1211／AINative PRD MCP}——可做 PRD 生成輔助，但不能替代 SRS／SDD／測試與追溯治理。
+
+\section{建議的「最小可行」起手組合}
+\begin{kb}[title=立刻可用的一套組合]
+\textbf{GitHub Spec-Kit 或 AI-SDD CLI（正向產規格）} ＋ \textbf{MarkItDown（舊文件匯入）} ＋ \textbf{CodeWiki（既有系統反向文件化）} ＋ \textbf{Claude Code（依規格寫程式）} ＋ \textbf{Context7（餵正確文件）} ＋ \textbf{SDD Framework／EARS／Traceability（寫清楚並可追溯）} ＋ \textbf{自動測試與人工審查（把關）}。\\[2pt]
+這套組合\textbf{大部分免費}、皆為官方或可驗證開源工具，能涵蓋「舊文件／既有程式碼 → 需求 → 設計 → 開發 → 測試 → 稽核」的完整流程。
+\end{kb}
+
+\section{三階段導入（約半年）}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{第 1 階段（0--1 個月）試點}：挑一個\textbf{小型新功能}與一個\textbf{既有模組}試行。新功能用 Spec-Kit 或 AI-SDD CLI 產文件；既有模組用 CodeWiki 補架構文件。量測：交付時間、審查工時、文件可用性、上線後問題數。
+  \item \textbf{第 2 階段（1--3 個月）紀律化}：把 EARS 需求寫法、設計決策紀錄（ADR）、Traceability 納入流程；建立自動安全掃描；\textbf{管控工具權限與機敏資料存取}。
+  \item \textbf{第 3 階段（3--6 個月）規模化}：把常用流程封裝成團隊共用工作流；用 StrictDoc／Doorstop／OpenFastTrace 檢查需求、測試與程式碼連結；以實測數據決定是否擴大到更多專案。
+\end{enumerate}
+
+\section{需要主管知道的風險（與對策）}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}Y@{}}
+\toprule
+\textbf{風險} & \textbf{對策} \\
+\midrule
+AI 程式碼\textbf{安全漏洞}（研究顯示約 1/4 至 4 成帶漏洞） & 強制自動安全掃描＋人工審查；高風險功能不可全自動 \\
+AI 會\textbf{虛構不存在的套件}（供應鏈攻擊風險） & 鎖定版本、核對來源；列入審查清單 \\
+\textbf{審查塞車}：AI 產出比人審得快 & 把「人工審查產能」當成排程上限，控制 AI 產量 \\
+\textbf{過度信任}：看似對其實錯 & 規定「不提交看不懂的程式碼」；保留人工把關 \\
+工具\textbf{變動快}、部分為商業付費 & 優先採免費官方／高採用開源；商業工具先評估成本與綁定 \\
+新工具名稱多、品質不一 & 核心工具先用 Spec-Kit／CodeWiki／Traceability；AI-SDD、SDD Framework、RepoDoc、PRD MCP 先做小範圍試點，不直接成為制度依賴 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{kb}[title=預期效益（務實估計）]
+需求與文件品質提升、新人上手加快、重複性工作減少。生產力增益\textbf{視任務而定}：明確、模組化的新功能效益最大；複雜既有系統需配套紀律才不致反效果。建議以第 1 階段試點的\textbf{實測數據}作為擴大投資的依據。
+\end{kb}
+
+\vfill
+\noindent\footnotesize\textcolor{ink!70}{本摘要之完整技術依據、工具比較與資料來源，詳見另份技術研究報告（含 60+ 筆學術與一手來源、雙模型交叉查核）。}
+\end{document}
